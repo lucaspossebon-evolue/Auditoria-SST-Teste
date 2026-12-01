@@ -2,7 +2,7 @@
    HTML: network-first (sempre pega a versão mais nova online; usa cache só offline).
    Estáticos (ícones/manifest) e fontes: cache-first.
    Troque o número em CACHE ao editar o app. */
-const CACHE = 'brantech-sst-teste-v4';
+const CACHE = 'brantech-sst-teste-v5';
 const FONTS = 'brantech-fonts-v1';
 const SHELL = [
   './',
