@@ -614,6 +614,66 @@ body.pdf-export #report, body.pdf-export #plan-report{ border:none !important; b
 #deckOv .dk-pdf .dk-cl{grid-template-columns:1fr 1fr!important}
 #deckOv .dk-pdf .dk-ev{grid-template-columns:repeat(6,1fr)!important}
 #deckOv .dk-pdf .dk-foot{position:absolute!important;margin-top:0!important;left:64px!important;right:64px!important;bottom:26px!important}
+/* ===== Slides ANTES/DEPOIS ===== */
+#deckOv .dk-ba{padding:0;background:#fff;align-items:stretch;justify-content:flex-start;color:#1f2a33}
+#deckOv .dk-ba .ba-wrap{width:100%;max-width:none;min-height:100vh;display:flex;flex-direction:column}
+#deckOv .dk-ba .ba-head{background:#163a5c;color:#fff;padding:20px 5vw}
+#deckOv .dk-ba .ba-head h3{font-family:'Poppins',system-ui,sans-serif;font-weight:600;font-size:clamp(19px,2.8vw,30px);line-height:1.12;margin:0}
+#deckOv .dk-ba .ba-head p{margin:6px 0 0;font-size:13px;color:#cdd8e4}
+#deckOv .dk-ba .ba-cols{flex:1;display:grid;grid-template-columns:1fr 1fr}
+#deckOv .dk-ba .ba-col{display:flex;flex-direction:column;min-width:0}
+#deckOv .dk-ba .ba-antes{background:#fdeef0}
+#deckOv .dk-ba .ba-depois{background:#eaf5ee}
+#deckOv .dk-ba .ba-bar{font-family:'Poppins',system-ui,sans-serif;font-weight:600;font-size:clamp(13px,1.6vw,17px);color:#fff;padding:11px 20px}
+#deckOv .dk-ba .ba-bar-r{background:#B4232E}
+#deckOv .dk-ba .ba-bar-g{background:#1E7E43}
+#deckOv .dk-ba .ba-body{flex:1;display:flex;gap:16px;padding:18px 20px;align-items:flex-start}
+#deckOv .dk-ba .ba-img{flex:0 0 42%;border-radius:7px;overflow:hidden;background:#e6ebe8}
+#deckOv .dk-ba .ba-img img{width:100%;display:block}
+#deckOv .dk-ba .ba-txt{flex:1;min-width:0}
+#deckOv .dk-ba .ba-txt h4{margin:0 0 3px;font-family:'Poppins',system-ui,sans-serif;font-weight:600;font-size:14.5px}
+#deckOv .dk-ba .ba-antes .ba-txt h4{color:#B4232E}
+#deckOv .dk-ba .ba-depois .ba-txt h4{color:#1E7E43}
+#deckOv .dk-ba .ba-txt p{margin:0 0 13px;font-size:13.5px;line-height:1.45;color:#28333c}
+#deckOv .dk-ba .ba-noimg{display:flex;align-items:center;justify-content:center;aspect-ratio:4/3;color:#8aa2a8;font-size:12.5px;text-align:center;padding:8px}
+#deckOv .dk-ba .ba-pending{background:repeating-linear-gradient(45deg,#f3f6f4,#f3f6f4 8px,#eaefea 8px,#eaefea 16px);color:#6b8578}
+#deckOv .dk-ba .ba-foot{background:#163a5c;color:#cdd8e4;padding:9px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:12px}
+#deckOv .dk-ba .ba-foot img{height:20px;background:#fff;padding:2px 5px;border-radius:3px}
+@media(max-width:820px){ #deckOv .dk-ba .ba-cols{grid-template-columns:1fr} #deckOv .dk-ba .ba-body{padding:14px 16px} }
+#deckOv .dk-pdf>.dk-ba{padding:0!important}
+#deckOv .dk-pdf .dk-ba .ba-wrap{min-height:0!important;height:720px}
+#deckOv .dk-pdf .dk-ba .ba-cols{grid-template-columns:1fr 1fr!important}
+#deckOv .dk-pdf .dk-ba .ba-body{flex-direction:row!important;padding:16px 18px!important}
+/* ===== Editor Antes/Depois ===== */
+#baOv{position:fixed;inset:0;z-index:9998;background:#0f1a22;display:none;flex-direction:column;color:#eaf0ee;font-family:'Inter',system-ui,sans-serif}
+#baOv.on{display:flex}
+#baOv .ba-ed-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;background:#10212c;border-bottom:1px solid rgba(255,255,255,.08)}
+#baOv .ba-ed-top b{font-size:16px}
+#baOv .ba-ed-top span{display:block;font-size:12px;color:#9fb3ad}
+#baOv .ba-ed-close{background:rgba(255,255,255,.12);color:#fff;border:none;border-radius:20px;padding:9px 15px;font:600 13px 'Inter',system-ui;cursor:pointer}
+#baOv .ba-ed-hint{padding:10px 16px;font-size:12.5px;color:#b9c7c2;background:#132430}
+#baOv .ba-ed-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 16px calc(28px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px;align-content:start}
+#baOv .ba-ed-card{background:#172832;border:1px solid rgba(255,255,255,.09);border-radius:14px;padding:14px}
+#baOv .ba-ed-card.off{opacity:.5}
+#baOv .ba-ed-h{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+#baOv .ba-ed-inc{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;cursor:pointer}
+#baOv .ba-ed-tag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;color:#fff}
+#baOv .ba-ed-tag.nc{background:#C0392B}
+#baOv .ba-ed-tag.pc{background:#C77700}
+#baOv .ba-ed-n{margin-left:auto;font-size:12px;color:#9fb3ad}
+#baOv .ba-ed-f{display:block;font-size:12px;color:#9fb3ad;margin:8px 0 0}
+#baOv .ba-ed-f input,#baOv .ba-ed-f textarea{width:100%;box-sizing:border-box;margin-top:3px;background:#0f1a22;border:1px solid rgba(255,255,255,.14);border-radius:8px;color:#eaf0ee;padding:8px 10px;font:400 13.5px 'Inter',system-ui;resize:vertical}
+#baOv .ba-ed-imgs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+#baOv .ba-ed-ph>span{font-size:11px;color:#9fb3ad}
+#baOv .ba-ed-thumb{margin-top:4px;aspect-ratio:4/3;background:#0f1a22;border:1px solid rgba(255,255,255,.12);border-radius:8px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+#baOv .ba-ed-thumb img{width:100%;height:100%;object-fit:cover}
+#baOv .ba-ed-noimg{font-size:11px;color:#6b8073}
+#baOv .ba-ed-upl{display:flex;gap:6px;margin-top:6px}
+#baOv .ba-ed-btn{flex:1;text-align:center;background:#1FA97F;color:#fff;border:none;border-radius:8px;padding:8px;font:600 12.5px 'Inter',system-ui;cursor:pointer}
+#baOv .ba-ed-btn.ghost{background:rgba(255,255,255,.12)}
+/* botão Antes/Depois na toolbar */
+.btn.btn-ba{background:#163a5c;color:#fff}
+.btn.btn-ba:hover{filter:brightness(1.12)}
 
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -711,6 +771,10 @@ body.pdf-export #report, body.pdf-export #plan-report{ border:none !important; b
       <button class="btn btn-primary" onclick="gerarPDF()">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v8H6z"/></svg>
         Imprimir / PDF
+      </button>
+      <button class="btn btn-ba" onclick="openBAEditor()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="8" height="16" rx="1"/><rect x="13" y="4" width="8" height="16" rx="1"/></svg>
+        Antes/Depois
       </button>
       <button class="btn btn-apres" onclick="openDeck()">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
@@ -1426,7 +1490,7 @@ const MODELS = {
 /* Modelos visíveis no app. Para religar, acrescente 'moveleira' e/ou 'confeccao'. */
 const ACTIVE_MODELS = ['geral_rev','geral'];
 let BLOCKS = M1_BLOCKS, ITEMS = M1_ITEMS;
-let answers = {}, plan = {}, attach = {}, obs = {}, paradigmas = [];
+let answers = {}, plan = {}, attach = {}, obs = {}, paradigmas = [], ba = {};
 
 const EXAMPLE_COMPANY = {
   razao:"Marcenaria Exemplo Móveis Planejados Ltda. (EXEMPLO)",
@@ -1479,8 +1543,8 @@ let state;
 Object.keys(state.audits).forEach(function(k){ var a=state.audits[k]; if(!a.id)a.id=k; if(!a.models)a.models={}; if(!a.models.moveleira)a.models.moveleira=modelData('moveleira',false); if(!a.models.geral)a.models.geral=modelData('geral',false); if(!a.models.geral_rev)a.models.geral_rev=modelData('geral_rev',false); if(!a.models.confeccao)a.models.confeccao=modelData('confeccao',false); if(ACTIVE_MODELS.indexOf(a.model)<0)a.model=ACTIVE_MODELS[0]; if(!a.company)a.company=blankCompany(); if(a.finalized===undefined)a.finalized=false; if(a.createdAt===undefined)a.createdAt=Date.now(); if(a.updatedAt===undefined)a.updatedAt=a.createdAt; });
 if(!state.audits[state.currentId]){ var _ks=Object.keys(state.audits); state.currentId=_ks.length?_ks[0]:null; }
 function cur(){ return state.models[state.model]; }
-function applyModel(){ const m=MODELS[state.model]; BLOCKS=m.blocks; ITEMS=m.items; const d=cur(); if(!d.obs)d.obs={}; if(!d.paradigmas)d.paradigmas=[]; answers=d.answers; plan=d.plan; attach=d.attach; obs=d.obs; paradigmas=d.paradigmas; }
-function bindCurrent(){ var a=A(); if(!a){ state.model=ACTIVE_MODELS[0]; state.company=blankCompany(); answers={}; plan={}; attach={}; obs={}; paradigmas=[]; var m=MODELS[state.model]; BLOCKS=m.blocks; ITEMS=m.items; state.models={}; state.models[state.model]={answers:answers,plan:plan,attach:attach,obs:obs,paradigmas:paradigmas}; return; } state.model=a.model; state.company=a.company; state.models=a.models; applyModel(); }
+function applyModel(){ const m=MODELS[state.model]; BLOCKS=m.blocks; ITEMS=m.items; const d=cur(); if(!d.obs)d.obs={}; if(!d.paradigmas)d.paradigmas=[]; if(!d.ba)d.ba={}; answers=d.answers; plan=d.plan; attach=d.attach; obs=d.obs; paradigmas=d.paradigmas; ba=d.ba; }
+function bindCurrent(){ var a=A(); if(!a){ state.model=ACTIVE_MODELS[0]; state.company=blankCompany(); answers={}; plan={}; attach={}; obs={}; paradigmas=[]; ba={}; var m=MODELS[state.model]; BLOCKS=m.blocks; ITEMS=m.items; state.models={}; state.models[state.model]={answers:answers,plan:plan,attach:attach,obs:obs,paradigmas:paradigmas,ba:ba}; return; } state.model=a.model; state.company=a.company; state.models=a.models; applyModel(); }
 bindCurrent();
 Store.set('brantech_state', { currentId:state.currentId, audits:state.audits });
 let filterBlock = 'all';
@@ -2393,7 +2457,7 @@ function go(id){
    AÇÕES
    ============================================================ */
 function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),2200); }
-function modelData(modelId, useExample){ const m=MODELS[modelId]; return { answers: useExample?{...m.example}:{}, plan:{}, attach:{}, obs:{}, paradigmas:[] }; }
+function modelData(modelId, useExample){ const m=MODELS[modelId]; return { answers: useExample?{...m.example}:{}, plan:{}, attach:{}, obs:{}, paradigmas:[], ba:{} }; }
 async function idbClearModel(modelId){ const d=state.models[modelId]; if(!d) return; const ids=[]; Object.values(d.attach||{}).forEach(arr=>(arr||[]).forEach(a=>ids.push(a.id))); for(const id of ids){ try{ await idbDel(id); }catch(e){} } }
 function renderModelSelector(){
   const el=document.getElementById('model-sel'); if(!el) return;
@@ -2466,8 +2530,115 @@ function _dkCol(p){ return p>=80?'#1FA97F':(p>=50?'#E0A82E':'#C0392B'); }
 async function _dkHydrate(){
   try{
     var ids=[]; Object.keys(attach||{}).forEach(function(k){ (attach[k]||[]).forEach(function(a){ ids.push(a.id); }); });
+    Object.keys(ba||{}).forEach(function(k){ var e=ba[k]; if(e&&e.depoisId) ids.push(e.depoisId); });
     for(var i=0;i<ids.length;i++){ var id=ids[i]; if(thumbURL[id])continue; try{ var rec=await idbGet(id); if(rec&&rec.blob){ thumbURL[id]=URL.createObjectURL(rec.blob); } }catch(e){} }
   }catch(e){}
+}
+
+/* ============================================================
+   ANTES / DEPOIS — adequações da apresentação
+   ============================================================ */
+function _baParse(risco){
+  var d={risco:'',base:'',pen:''}, cur=null;
+  (risco||'').split('\n').forEach(function(ln){
+    var mt=ln.match(/^(RISCO|BASE LEGAL|PENALIDADE):\s*([\s\S]*)$/i);
+    if(mt){ var k=mt[1].toUpperCase(); cur=(k==='RISCO'?'risco':(k==='BASE LEGAL'?'base':'pen')); d[cur]=mt[2]; }
+    else if(cur){ d[cur]+='\n'+ln; }
+  });
+  d.risco=d.risco.trim(); d.base=d.base.trim(); d.pen=d.pen.trim(); return d;
+}
+function baCandidates(){ return ITEMS.filter(function(it){ return answers[it.n]==='NC'||answers[it.n]==='PC'; }); }
+function _baFirstPhoto(n){ return (attach[n]||[]).filter(function(a){return (a.type||'').indexOf('image')===0;})[0]; }
+function baDefault(n){
+  var it=ITEMS.filter(function(x){return x.n===n;})[0]||{};
+  var rp=_baParse(it.risco||'');
+  var tema=(it.servico && it.servico.length>2)? it.servico : (it.req||'').split('?')[0].trim();
+  if(tema.length>60) tema=tema.slice(0,58).replace(/\s+\S*$/,'')+'…';
+  var nrs=(rp.base||'').split('\n').map(function(s){ var m=s.match(/NR-?\s*\d+/i); return m?m[0].toUpperCase().replace(/\s+/g,'-'):''; }).filter(Boolean);
+  nrs=nrs.filter(function(v,i){return nrs.indexOf(v)===i;}).join(', ');
+  return { tema:tema, nrs:nrs, situacao:(obs[n]||'').trim(), riscos:rp.risco, adequacao:(it.acao||'').trim(), beneficios:'', footer:'Simulação ilustrativa · Projeto e eficácia sujeitos à validação técnica.', depoisId:null, include:!!_baFirstPhoto(n) };
+}
+function baEntry(n){ if(!ba[n]){ ba[n]=baDefault(n); } return ba[n]; }
+function renderBASlides(){
+  var c=state.company||{}; var dataFmt=c.data? c.data.split('-').reverse().join('/') : '';
+  var cands=baCandidates().filter(function(it){ var e=ba[it.n]; return e&&e.include; });
+  cands.sort(function(a,b){ var sa=answers[a.n]==='NC'?0:1, sb=answers[b.n]==='NC'?0:1; return sa-sb || a.n-b.n; });
+  if(!cands.length) return '';
+  return cands.map(function(it){
+    var e=ba[it.n]; var n=it.n;
+    var ph=_baFirstPhoto(n); var antes=(ph&&thumbURL[ph.id])?'<img src="'+thumbURL[ph.id]+'" alt="">':'<div class="ba-noimg">Sem foto do antes</div>';
+    var dep=(e.depoisId&&thumbURL[e.depoisId])?'<img src="'+thumbURL[e.depoisId]+'" alt="">':'<div class="ba-noimg ba-pending">Imagem do depois pendente</div>';
+    var sub=[_dkEsc(c.razao||''),'Item '+n,(e.nrs?_dkEsc(e.nrs):''),(dataFmt?('Auditoria de '+dataFmt):'')].filter(Boolean).join(' · ');
+    return '<section class="dk-s dk-ba"><div class="ba-wrap">'+
+      '<div class="ba-head"><h3>Adequação de Segurança | '+_dkEsc(e.tema||_dkShort(it))+'</h3><p>'+sub+'</p></div>'+
+      '<div class="ba-cols">'+
+        '<div class="ba-col ba-antes"><div class="ba-bar ba-bar-r">ANTES — Registro da auditoria</div><div class="ba-body"><div class="ba-img">'+antes+'</div><div class="ba-txt">'+
+          (e.situacao?('<h4>Situação</h4><p>'+_dkEsc(e.situacao)+'</p>'):'')+
+          (e.riscos?('<h4>Riscos</h4><p>'+_dkEsc(e.riscos)+'</p>'):'')+'</div></div></div>'+
+        '<div class="ba-col ba-depois"><div class="ba-bar ba-bar-g">DEPOIS — Simulação proposta</div><div class="ba-body"><div class="ba-img">'+dep+'</div><div class="ba-txt">'+
+          (e.adequacao?('<h4>Adequação proposta</h4><p>'+_dkEsc(e.adequacao)+'</p>'):'')+
+          (e.beneficios?('<h4>Benefícios esperados</h4><p>'+_dkEsc(e.beneficios)+'</p>'):'')+'</div></div></div>'+
+      '</div>'+
+      '<div class="ba-foot"><span>'+_dkEsc(e.footer||'Simulação ilustrativa · Projeto e eficácia sujeitos à validação técnica.')+'</span><img src="'+LOGO+'" alt=""></div>'+
+    '</div></section>';
+  }).join('');
+}
+/* ---- Editor Antes/Depois ---- */
+async function _baHydrate(){
+  var ids=[]; baCandidates().forEach(function(it){ var ph=_baFirstPhoto(it.n); if(ph)ids.push(ph.id); var e=ba[it.n]; if(e&&e.depoisId)ids.push(e.depoisId); });
+  for(var i=0;i<ids.length;i++){ var id=ids[i]; if(thumbURL[id])continue; try{ var rec=await idbGet(id); if(rec&&rec.blob) thumbURL[id]=URL.createObjectURL(rec.blob); }catch(e){} }
+}
+function openBAEditor(){
+  if(typeof noAud==='function'&&noAud()){ alert('Abra uma auditoria primeiro.'); return; }
+  var cands=baCandidates();
+  if(!cands.length){ alert('A seção Antes/Depois usa os itens Não Conformes e Parciais. Marque ao menos um item como NC ou PC na auditoria.'); return; }
+  cands.forEach(function(it){ baEntry(it.n); }); save();
+  var ov=document.getElementById('baOv');
+  if(!ov){ ov=document.createElement('div'); ov.id='baOv'; document.body.appendChild(ov); }
+  ov.innerHTML='<div class="ba-ed-top"><div><b>Antes / Depois</b><span>Adequações da apresentação</span></div><button class="ba-ed-close" onclick="closeBAEditor()">✕ Fechar</button></div>'+
+    '<div class="ba-ed-hint">Os textos vêm preenchidos da auditoria (você pode ajustar). Envie a imagem do <b>depois</b> em cada item. Marque <b>Incluir</b> para o item aparecer no deck.</div>'+
+    '<div class="ba-ed-body" id="baEdBody"></div>';
+  ov.classList.add('on'); document.body.style.overflow='hidden';
+  _baHydrate().then(renderBAEditor);
+}
+function closeBAEditor(){ var ov=document.getElementById('baOv'); if(ov) ov.classList.remove('on'); document.body.style.overflow=''; }
+function renderBAEditor(){
+  var body=document.getElementById('baEdBody'); if(!body) return;
+  body.innerHTML=baCandidates().map(function(it){
+    var n=it.n; var e=baEntry(n); var isNC=answers[n]==='NC';
+    var ph=_baFirstPhoto(n); var antes=(ph&&thumbURL[ph.id])?'<img src="'+thumbURL[ph.id]+'">':'<span class="ba-ed-noimg">sem foto</span>';
+    var dep=(e.depoisId&&thumbURL[e.depoisId])?'<img src="'+thumbURL[e.depoisId]+'">':'<span class="ba-ed-noimg">sem imagem</span>';
+    return '<div class="ba-ed-card'+(e.include?'':' off')+'">'+
+      '<div class="ba-ed-h"><label class="ba-ed-inc"><input type="checkbox" '+(e.include?'checked':'')+' onchange="baSet('+n+',\'include\',this.checked)"> Incluir</label>'+
+        '<span class="ba-ed-tag '+(isNC?'nc':'pc')+'">'+(isNC?'Não conforme':'Parcial')+'</span><span class="ba-ed-n">Item '+n+'</span></div>'+
+      '<label class="ba-ed-f">Tema<input value="'+escA(e.tema)+'" oninput="baSet('+n+',\'tema\',this.value)"></label>'+
+      '<label class="ba-ed-f">NRs / Base legal<input value="'+escA(e.nrs)+'" oninput="baSet('+n+',\'nrs\',this.value)"></label>'+
+      '<div class="ba-ed-imgs"><div class="ba-ed-ph"><span>Antes (auditoria)</span><div class="ba-ed-thumb">'+antes+'</div></div>'+
+        '<div class="ba-ed-ph"><span>Depois</span><div class="ba-ed-thumb">'+dep+'</div><div class="ba-ed-upl"><label class="ba-ed-btn">'+(e.depoisId?'Trocar':'Enviar depois')+'<input type="file" accept="image/*" style="display:none" onchange="baUpload('+n+',this)"></label>'+(e.depoisId?'<button class="ba-ed-btn ghost" onclick="baRemoveDepois('+n+')">Remover</button>':'')+'</div></div></div>'+
+      '<label class="ba-ed-f">Situação<textarea rows="2" oninput="baSet('+n+',\'situacao\',this.value)">'+escH(e.situacao)+'</textarea></label>'+
+      '<label class="ba-ed-f">Riscos<textarea rows="2" oninput="baSet('+n+',\'riscos\',this.value)">'+escH(e.riscos)+'</textarea></label>'+
+      '<label class="ba-ed-f">Adequação proposta<textarea rows="2" oninput="baSet('+n+',\'adequacao\',this.value)">'+escH(e.adequacao)+'</textarea></label>'+
+      '<label class="ba-ed-f">Benefícios esperados<textarea rows="2" oninput="baSet('+n+',\'beneficios\',this.value)">'+escH(e.beneficios)+'</textarea></label>'+
+      '<label class="ba-ed-f">Rodapé (rótulo ilustrativo)<input value="'+escA(e.footer)+'" oninput="baSet('+n+',\'footer\',this.value)"></label>'+
+    '</div>';
+  }).join('');
+}
+function baSet(n,f,v){ var e=baEntry(n); e[f]=v; save(); if(f==='include'){ try{ var card=event.target.closest('.ba-ed-card'); if(card) card.classList.toggle('off',!v); }catch(_){ } } }
+async function baUpload(n,input){
+  var f=input.files&&input.files[0]; if(!f) return;
+  var blob=f; try{ blob=await processImage(f); }catch(e){}
+  var id='d'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  try{ await idbPut({id:id,blob:blob,name:f.name,type:(blob&&blob.type)||'image/jpeg'}); }
+  catch(e){ alert('Não foi possível salvar a imagem neste aparelho.'); return; }
+  var e=baEntry(n); if(e.depoisId){ try{ await idbDel(e.depoisId); }catch(_){ } }
+  e.depoisId=id; try{ thumbURL[id]=URL.createObjectURL(blob); }catch(_){ }
+  save(); renderBAEditor();
+}
+async function baRemoveDepois(n){
+  var e=baEntry(n); if(!e.depoisId) return;
+  try{ await idbDel(e.depoisId); }catch(_){ }
+  if(thumbURL[e.depoisId]){ try{ URL.revokeObjectURL(thumbURL[e.depoisId]); }catch(_){ } delete thumbURL[e.depoisId]; }
+  e.depoisId=null; save(); renderBAEditor();
 }
 
 function renderDeckHTML(){
@@ -2558,6 +2729,8 @@ function renderDeckHTML(){
       '<p class="dk-sub" style="margin-top:20px;font-size:15px">Cada constatação tem registro fotográfico e base normativa no relatório completo.</p>'+
       foot('Fotos: auditoria de '+dataFmt)+'</div></section>');
   }
+  // 6b ANTES / DEPOIS (adequações com imagem do depois)
+  var _baHtml=renderBASlides(); if(_baHtml) S.push(_baHtml);
   // 7 O QUE ESTÁ EM JOGO (template)
   S.push('<section class="dk-s dk-light"><div class="dk-in">'+
     '<p class="dk-eyebrow">O que está em jogo</p><h2 class="dk-head">Os riscos de deixar as pendências em aberto</h2>'+
