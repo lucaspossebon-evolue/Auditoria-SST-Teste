@@ -521,8 +521,15 @@ body.pdf-export #report, body.pdf-export #plan-report{ border:none !important; b
 #deckOv.on{display:flex}
 #deckOv *{box-sizing:border-box}
 #deckOv .dk-deck{height:100%;width:100%;overflow-y:auto;scroll-snap-type:y mandatory;scroll-behavior:smooth;-webkit-overflow-scrolling:touch}
-#deckOv .dk-close{position:fixed;top:12px;right:12px;z-index:5;background:rgba(12,59,46,.92);color:#fff;border:none;border-radius:20px;padding:9px 15px;font:600 13px/1 'Inter',system-ui,sans-serif;cursor:pointer}
-#deckOv .dk-counter{position:fixed;bottom:12px;right:14px;z-index:5;background:rgba(12,59,46,.85);color:#fff;border-radius:20px;padding:5px 11px;font:600 12px 'Inter',system-ui,sans-serif}
+#deckOv .dk-close{position:fixed;top:calc(10px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));z-index:25;background:rgba(12,59,46,.92);color:#fff;border:none;border-radius:50%;width:40px;height:40px;font:600 17px/1 'Inter',system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.32)}
+#deckOv .dk-nav{position:fixed;left:0;right:0;bottom:0;z-index:24;display:flex;align-items:center;gap:10px;padding:11px calc(14px + env(safe-area-inset-right)) calc(11px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));background:linear-gradient(180deg,rgba(11,21,18,0),rgba(11,21,18,.82) 38%,#0b1512)}
+#deckOv .dk-nav .dk-btn{appearance:none;-webkit-appearance:none;border:none;border-radius:24px;font:700 14px/1 'Inter',system-ui,sans-serif;padding:13px 18px;cursor:pointer;display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+#deckOv .dk-nav .dk-back{background:rgba(255,255,255,.16);color:#fff}
+#deckOv .dk-nav .dk-back:active{background:rgba(255,255,255,.3)}
+#deckOv .dk-nav .dk-share{background:#1FA97F;color:#fff;margin-left:auto}
+#deckOv .dk-nav .dk-share:disabled{opacity:.6}
+#deckOv .dk-nav .dk-count{color:#CFE6D9;font:600 13px 'Inter',system-ui,sans-serif;padding:0 4px;min-width:50px;text-align:center}
+#deckOv .dk-deck>.dk-s{padding-bottom:calc(6vh + 84px)}
 #deckOv .dk-s{min-height:100vh;scroll-snap-align:start;display:flex;align-items:center;justify-content:center;padding:6vh 7vw;position:relative;font-family:'Inter',system-ui,sans-serif;color:#152A22;line-height:1.5}
 #deckOv .dk-in{width:100%;max-width:1040px}
 #deckOv .dk-light{background:#E7F0E9}
@@ -596,6 +603,17 @@ body.pdf-export #report, body.pdf-export #plan-report{ border:none !important; b
   #deckOv .dk-cl,#deckOv .dk-ev{grid-template-columns:1fr 1fr}
   #deckOv .dk-foot{position:static;margin-top:22px}
 }
+/* Stage de captura do PDF do deck: offscreen, dentro de #deckOv p/ herdar o CSS escopado,
+   e força o layout desktop (ignora a media query de celular) para o PDF sair fiel. */
+#deckOv .dk-pdf{position:fixed;left:-99999px;top:0;z-index:-1;background:#fff}
+#deckOv .dk-pdf>.dk-s{min-height:720px;height:720px;padding:46px 64px;scroll-snap-align:none}
+#deckOv .dk-pdf .dk-g3{grid-template-columns:repeat(3,1fr)!important}
+#deckOv .dk-pdf .dk-g2{grid-template-columns:repeat(2,1fr)!important}
+#deckOv .dk-pdf .dk-bar{grid-template-columns:220px 1fr 120px!important;gap:13px!important}
+#deckOv .dk-pdf .dk-bar .vl{text-align:right!important}
+#deckOv .dk-pdf .dk-cl{grid-template-columns:1fr 1fr!important}
+#deckOv .dk-pdf .dk-ev{grid-template-columns:repeat(6,1fr)!important}
+#deckOv .dk-pdf .dk-foot{position:absolute!important;margin-top:0!important;left:64px!important;right:64px!important;bottom:26px!important}
 
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -2415,7 +2433,7 @@ if('serviceWorker' in navigator){
   });
 }
 </script>
-<div id="deckOv"><button class="dk-close" onclick="closeDeck()">✕ Fechar</button><div class="dk-counter" id="dkCounter">1</div><div class="dk-deck" id="dkDeck"></div></div>
+<div id="deckOv"><button class="dk-close" onclick="closeDeck()" aria-label="Fechar">✕</button><div class="dk-deck" id="dkDeck"></div><div class="dk-nav"><button class="dk-btn dk-back" onclick="closeDeck()">‹ Voltar ao app</button><span class="dk-count" id="dkCounter">1</span><button class="dk-btn dk-share" onclick="sharePdfDeck(this)"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="M7 8l5-5 5 5"/><path d="M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg> Compartilhar PDF</button></div></div>
 <script>/* ===== Deck de apresentação — gerado a partir da auditoria (versão TESTE) ===== */
 function _dkEsc(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
 function _dkShort(it){
@@ -2594,6 +2612,39 @@ async function openDeck(){
   document.body.style.overflow='hidden';
 }
 function closeDeck(){ var ov=document.getElementById('deckOv'); ov.classList.remove('on'); document.body.style.overflow=''; }
+async function sharePdfDeck(btn){
+  if(!(window.jspdf&&window.jspdf.jsPDF)||typeof window.html2canvas!=='function'){ alert('O gerador de PDF não carregou. Recarregue o app (com internet) e tente novamente.'); return; }
+  var slides=[].slice.call(document.querySelectorAll('#dkDeck > .dk-s'));
+  if(!slides.length){ alert('Gere a apresentação primeiro.'); return; }
+  var lbl=''; if(btn){ lbl=btn.innerHTML; btn.disabled=true; btn.textContent='Gerando…'; }
+  if(typeof showPdfLoading==='function') showPdfLoading(true);
+  var W=1280,H=720;
+  var ov=document.getElementById('deckOv');
+  var stage=document.createElement('div'); stage.className='dk-pdf';
+  stage.style.width=W+'px';
+  ov.appendChild(stage);
+  try{
+    var jsPDF=window.jspdf.jsPDF; var pdf=new jsPDF({unit:'px',format:[W,H],orientation:'landscape',compress:true});
+    for(var i=0;i<slides.length;i++){
+      stage.innerHTML='';
+      var clone=slides[i].cloneNode(true);
+      clone.style.width=W+'px';
+      stage.appendChild(clone);
+      await new Promise(function(r){ setTimeout(r,50); });
+      var canvas=await window.html2canvas(clone,{scale:2,useCORS:true,backgroundColor:'#ffffff',logging:false,width:W,height:H,windowWidth:W,windowHeight:H});
+      var img=canvas.toDataURL('image/jpeg',0.92);
+      if(i>0) pdf.addPage([W,H],'landscape');
+      pdf.addImage(img,'JPEG',0,0,W,H);
+    }
+    var c=(typeof state!=='undefined'&&state.company)||{};
+    var nm=(typeof sanitizeName==='function'&&sanitizeName(c.razao))||'cliente';
+    var fname='Apresentacao_SST_'+nm+'.pdf';
+    var blob=pdf.output('blob');
+    if(typeof showPdfLoading==='function') showPdfLoading(false);
+    await deliverPdf(blob,fname,'Apresentação — Auditoria SST');
+  }catch(e){ if(typeof showPdfLoading==='function') showPdfLoading(false); alert('Não foi possível gerar o PDF: '+((e&&e.message)||e)); }
+  finally{ try{stage.remove();}catch(e){} if(btn){ btn.disabled=false; btn.innerHTML=lbl; } }
+}
 function _dkCurrent(){ if(!_dkDeckEl)return 0; var i=Math.round(_dkDeckEl.scrollTop/window.innerHeight); return Math.max(0,Math.min(_dkSlides.length-1,i)); }
 function updateDkCounter(){ var el=document.getElementById('dkCounter'); if(el)el.textContent=(_dkCurrent()+1)+' / '+_dkSlides.length; }
 function _dkGo(i){ i=Math.max(0,Math.min(_dkSlides.length-1,i)); if(_dkSlides[i])_dkSlides[i].scrollIntoView({behavior:'smooth'}); }
