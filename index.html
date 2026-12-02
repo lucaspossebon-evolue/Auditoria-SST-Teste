@@ -674,6 +674,8 @@ body.pdf-export #report, body.pdf-export #plan-report{ border:none !important; b
 /* botão Antes/Depois na toolbar */
 .btn.btn-ba{background:#163a5c;color:#fff}
 .btn.btn-ba:hover{filter:brightness(1.12)}
+.btn.btn-pptx{background:#C43E1C;color:#fff}
+.btn.btn-pptx:hover{filter:brightness(1.1)}
 
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -779,6 +781,10 @@ body.pdf-export #report, body.pdf-export #plan-report{ border:none !important; b
       <button class="btn btn-apres" onclick="openDeck()">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
         Gerar apresentação
+      </button>
+      <button class="btn btn-pptx" onclick="gerarPptx(this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4z"/><path d="M8 9h4a2 2 0 0 1 0 4H8V9zm0 0v7"/></svg>
+        PowerPoint
       </button>
     </div>
     <div class="doc" id="report"></div>
@@ -2787,6 +2793,116 @@ function renderDeckHTML(){
     '</div></div></section>');
 
   return S.join('');
+}
+
+/* ============================================================
+   EXPORTAÇÃO POWERPOINT (.pptx) EDITÁVEL — PptxGenJS (lazy)
+   ============================================================ */
+function _loadPptxLib(){ return new Promise(function(res,rej){ if(window.PptxGenJS){res();return;} var s=document.createElement('script'); s.src='pptxgen.bundle.js'; s.onload=function(){res();}; s.onerror=function(){rej(new Error('Falha ao carregar a biblioteca do PowerPoint (precisa de internet na primeira vez).'));}; document.head.appendChild(s); }); }
+function _imgData(id){ return new Promise(function(res){ if(!id){res(null);return;} idbGet(id).then(function(rec){ if(!rec||!rec.blob){res(null);return;} var fr=new FileReader(); fr.onload=function(){res(fr.result);}; fr.onerror=function(){res(null);}; fr.readAsDataURL(rec.blob); }).catch(function(){res(null);}); }); }
+function _rawShort(it){ var t=(it.servico&&it.servico.length>2&&it.servico.length<70)?it.servico:(it.req||''); t=t.split('?')[0].trim(); if(t.length>62){t=t.slice(0,60).replace(/\s+\S*$/,'')+'…';} return t; }
+async function gerarPptx(btn){
+  if(typeof noAud==='function' && noAud()){ alert('Abra uma auditoria primeiro.'); return; }
+  var lbl=''; if(btn){ lbl=btn.innerHTML; btn.disabled=true; btn.textContent='Gerando…'; }
+  try{
+    await _loadPptxLib();
+    var c=state.company||{}; var s=stats();
+    var pend=s.NC+s.PC; var idx=s.idx==null?0:(Math.round(s.idx*10)/10); var idxStr=String(idx).replace('.',','); var idxInt=Math.round(idx);
+    var dataFmt=c.data? c.data.split('-').reverse().join('/') : '[data]'; var nblk=BLOCKS.length;
+    var blk=[]; for(var i=0;i<BLOCKS.length;i++){ var p=blockPct(s.perBlock[i]); if(p!=null) blk.push({name:BLOCKS[i].replace(/^\d+\.\s*/,''),pct:p,i:i}); }
+    var sorted=blk.slice().sort(function(a,b){return a.pct-b.pct;}); var worst=sorted[0];
+    var strong=blk.filter(function(b){return b.pct>=80;}).sort(function(a,b){return b.pct-a.pct;}).slice(0,4);
+    var worstNC=worst?ITEMS.filter(function(it){return it.b===worst.i&&answers[it.n]==='NC';}):[];
+    var worstTot=worst?s.perBlock[worst.i].total:0; var worstNCn=worst?s.perBlock[worst.i].NC:0;
+    var ev=ITEMS.filter(function(it){ if(answers[it.n]!=='NC'&&answers[it.n]!=='PC')return false; return (attach[it.n]||[]).some(function(a){return (a.type||'').indexOf('image')===0;}); }).slice(0,6);
+    var ncItems=ITEMS.filter(function(it){return answers[it.n]==='NC';});
+    var pcItems=ITEMS.filter(function(it){return answers[it.n]==='PC';});
+    var criticos=ncItems.filter(function(it){var p=blockPct(s.perBlock[it.b]); return p!=null&&p<50;});
+    var programas=ncItems.filter(function(it){return criticos.indexOf(it)<0;});
+    var baList=baCandidates().filter(function(it){ var e=ba[it.n]; return e&&e.include; }).sort(function(a,b){ var sa=answers[a.n]==='NC'?0:1, sb=answers[b.n]==='NC'?0:1; return sa-sb||a.n-b.n; });
+    var evImgs={}; for(var ki=0;ki<ev.length;ki++){ var itE=ev[ki]; var phE=(attach[itE.n]||[]).filter(function(a){return (a.type||'').indexOf('image')===0;})[0]; if(phE) evImgs[itE.n]=await _imgData(phE.id); }
+    var baImgs={}; for(var kb=0;kb<baList.length;kb++){ var itB=baList[kb]; var phB=_baFirstPhoto(itB.n); var eB=ba[itB.n]; baImgs[itB.n]={antes: phB?await _imgData(phB.id):null, depois: eB.depoisId?await _imgData(eB.depoisId):null}; }
+    var logoAR=await new Promise(function(r){ try{ var im=new Image(); im.onload=function(){ r((im.naturalWidth/im.naturalHeight)||3.2); }; im.onerror=function(){ r(3.2); }; im.src=LOGO; }catch(e){ r(3.2); } });
+
+    var P=new PptxGenJS(); P.defineLayout({name:'W',width:13.333,height:7.5}); P.layout='W'; P.author='Brantech'; P.company='Brantech';
+    var RECT=P.ShapeType.rect, ROUND=P.ShapeType.roundRect, ELL=P.ShapeType.ellipse;
+    var FH='Poppins', FB='Inter';
+    var brand='0C3B2E', acc='1FA97F', sage='E7F0E9', sage2='EDF4EF', ink='152A22', sub='5A6B63', line='D8E4DC';
+    var ML=0.7, CW=13.333-ML*2, SW=13.333;
+    function eyebrow(sl,t,dark){ sl.addText((t||'').toUpperCase(),{x:ML,y:0.5,w:CW,h:0.3,fontFace:FH,bold:true,fontSize:11,charSpacing:2,color:dark?'54DD93':acc}); }
+    function head(sl,t,dark,fs){ sl.addText(t,{x:ML,y:0.82,w:CW,h:1.05,fontFace:FH,bold:true,fontSize:fs||25,color:dark?'FFFFFF':brand,valign:'top'}); }
+    function logo(sl,x,y,h){ if(LOGO){ try{ sl.addImage({data:LOGO,x:x,y:y,h:h,w:h*logoAR}); }catch(e){} } }
+    var sl;
+    // CAPA
+    sl=P.addSlide(); sl.background={color:'FFFFFF'}; logo(sl,ML,0.7,0.62);
+    sl.addText((MODELS[state.model].subtitle||'Diagnóstico de Segurança e Saúde no Trabalho').toUpperCase(),{x:ML,y:2.4,w:CW,h:0.3,fontFace:FH,bold:true,fontSize:12,charSpacing:2,color:acc});
+    sl.addText('Segurança do Trabalho na '+(c.razao||'[Empresa]'),{x:ML,y:2.8,w:CW,h:1.7,fontFace:FH,bold:true,fontSize:38,color:brand,valign:'top'});
+    sl.addText('O resultado da auditoria e o caminho para regularizar as '+pend+' pendências.',{x:ML,y:4.7,w:9.8,h:0.6,fontFace:FB,fontSize:16,color:sub});
+    sl.addText([{text:dataFmt,options:{bold:true,fontSize:15,color:brand,breakLine:true}},{text:'Auditoria em campo',options:{fontSize:12,color:sub}}],{x:ML,y:5.7,w:4,h:0.8,fontFace:FB});
+    if(c.auditor) sl.addText([{text:c.auditor,options:{bold:true,fontSize:15,color:brand,breakLine:true}},{text:'Responsável técnico',options:{fontSize:12,color:sub}}],{x:ML+4.2,y:5.7,w:5,h:0.8,fontFace:FB});
+    // CONTEXTO
+    sl=P.addSlide(); sl.background={color:sage}; eyebrow(sl,'Contexto'); head(sl,'A empresa auditada e o escopo da avaliação');
+    var ctx=[['Empresa',c.razao||'—'],['CNPJ',c.cnpj||'—'],['Endereço',c.endereco||'—'],['Atividade / CNAE',c.atividade||'—'],['Porte e risco',(c.empregados||'—')+' empregados · Grau de risco '+(c.grau||'—')],['Escopo',s.total+' itens em '+nblk+' blocos temáticos']];
+    var gw=(CW-0.4)/3, gh=1.5; ctx.forEach(function(p,ix){ var cx=ML+(ix%3)*(gw+0.2), cy=2.0+Math.floor(ix/3)*(gh+0.2); sl.addShape(ROUND,{x:cx,y:cy,w:gw,h:gh,fill:{color:'FFFFFF'},line:{color:line,width:1},rectRadius:0.06}); sl.addShape(RECT,{x:cx,y:cy,w:0.07,h:gh,fill:{color:acc}}); sl.addText(p[0],{x:cx+0.22,y:cy+0.15,w:gw-0.35,h:0.3,fontFace:FB,fontSize:11,color:sub}); sl.addText(String(p[1]),{x:cx+0.22,y:cy+0.5,w:gw-0.4,h:gh-0.6,fontFace:FH,bold:true,fontSize:13.5,color:brand,valign:'top'}); });
+    sl.addText('A auditoria cruzou a documentação da empresa com o que foi observado em campo: processos, máquinas, exposições ocupacionais e obrigações legais. Cada item foi classificado como conforme, parcial, não conforme ou não aplicável.',{x:ML,y:2.0+2*(gh+0.2)+0.1,w:CW,h:0.7,fontFace:FB,fontSize:12,color:sub,valign:'top'});
+    // RESULTADO GERAL
+    sl=P.addSlide(); sl.background={color:brand}; eyebrow(sl,'Resultado geral',true); head(sl,'A empresa atende a '+idxStr+'% dos itens avaliados',true);
+    sl.addText([{text:String(idxInt),options:{fontSize:110,bold:true,color:'54DD93',fontFace:FH}},{text:'%',options:{fontSize:44,bold:true,color:'2FB874',fontFace:FH}}],{x:ML,y:2.7,w:4.8,h:2.0,align:'left',valign:'middle'});
+    sl.addText('de conformidade, calculada sobre os itens aplicáveis.',{x:ML,y:4.8,w:4.6,h:0.8,fontFace:FB,fontSize:14,color:'CFE6D9',valign:'top'});
+    var st4=[[s.C,'itens conformes','54DD93'],[s.PC,'parcialmente conformes','E0A82E'],[s.NC,'não conformes','D4504E'],[s.NA,'não aplicáveis','7FA894']];
+    var sx=6.3,sy=2.5,sw=3.1,sh=1.6; st4.forEach(function(p,ix){ var cx=sx+(ix%2)*(sw+0.3), cy=sy+Math.floor(ix/2)*(sh+0.3); sl.addShape(ROUND,{x:cx,y:cy,w:sw,h:sh,fill:{color:'0F4A3A'},line:{color:'1C5A48',width:1},rectRadius:0.06}); sl.addShape(RECT,{x:cx,y:cy,w:sw,h:0.08,fill:{color:p[2]}}); sl.addText(String(p[0]),{x:cx+0.22,y:cy+0.22,w:sw-0.4,h:0.75,fontFace:FH,bold:true,fontSize:32,color:'FFFFFF'}); sl.addText(p[1],{x:cx+0.22,y:cy+1.0,w:sw-0.4,h:0.5,fontFace:FB,fontSize:12,color:'CFE6D9',valign:'top'}); });
+    // RESULTADO POR BLOCO
+    sl=P.addSlide(); sl.background={color:sage}; eyebrow(sl,'Resultado por bloco'); head(sl,'Do ponto mais frágil ao mais sólido');
+    var by=2.1, bh=0.46, gap=0.14, nb=sorted.length, availH=7.5-by-0.5; if((bh+gap)*nb>availH){ bh=Math.max(0.24,(availH/nb)-gap); }
+    sorted.forEach(function(b,ix){ var y=by+ix*(bh+gap); var col=b.pct>=80?'1FA97F':(b.pct>=50?'E0A82E':'C0392B'); sl.addText(b.name,{x:ML,y:y,w:3.5,h:bh,fontFace:FB,fontSize:11.5,color:ink,valign:'middle'}); var tx=ML+3.6, tw=CW-3.6-1.7; sl.addShape(RECT,{x:tx,y:y+bh*0.2,w:tw,h:bh*0.6,fill:{color:'D7E3DB'}}); sl.addShape(RECT,{x:tx,y:y+bh*0.2,w:Math.max(0.03,tw*b.pct/100),h:bh*0.6,fill:{color:col}}); sl.addText([{text:String(Math.round(b.pct*10)/10).replace('.',',')+'% ',options:{bold:true,color:brand}},{text:(b.pct>=80?'alta':(b.pct>=50?'parcial':'baixa')),options:{color:sub}}],{x:tx+tw+0.12,y:y,w:1.55,h:bh,fontFace:FB,fontSize:11,valign:'middle'}); });
+    // PONTO CRÍTICO
+    if(worst&&worstNCn>0){ sl=P.addSlide(); sl.background={color:brand}; eyebrow(sl,'Ponto crítico',true); sl.addText(worstNCn+' de '+worstTot,{x:ML,y:1.35,w:CW,h:1.4,fontFace:FH,bold:true,fontSize:64,color:'FB7C62'}); sl.addText('itens de '+worst.name.toLowerCase()+' estão não conformes — o maior risco de acidente grave',{x:ML,y:2.85,w:CW,h:1.1,fontFace:FH,bold:true,fontSize:21,color:'FFFFFF',valign:'top'}); worstNC.slice(0,6).forEach(function(it,ix){ var cx=ML+(ix%2)*(CW/2), cy=4.3+Math.floor(ix/2)*0.62; sl.addShape(RECT,{x:cx,y:cy+0.06,w:0.06,h:0.42,fill:{color:'FB7C62'}}); sl.addText(_rawShort(it),{x:cx+0.18,y:cy,w:CW/2-0.4,h:0.54,fontFace:FB,fontSize:13,color:'EAF6EF',valign:'middle'}); }); }
+    // EVIDÊNCIAS
+    if(ev.length){ sl=P.addSlide(); sl.background={color:sage2}; eyebrow(sl,'Evidências de campo'); head(sl,'O que a equipe encontrou na operação'); var ew=(CW-0.6)/3, eh=1.9; ev.forEach(function(it,ix){ var cx=ML+(ix%3)*(ew+0.3), cy=2.1+Math.floor(ix/3)*(eh+0.6); var d=evImgs[it.n]; if(d){ try{ sl.addImage({data:d,x:cx,y:cy,w:ew,h:eh,sizing:{type:'cover',w:ew,h:eh}}); }catch(e){ sl.addShape(ROUND,{x:cx,y:cy,w:ew,h:eh,fill:{color:'CFD8D3'},rectRadius:0.06}); } } else sl.addShape(ROUND,{x:cx,y:cy,w:ew,h:eh,fill:{color:'CFD8D3'},rectRadius:0.06}); var isNC=answers[it.n]==='NC'; sl.addText(isNC?'Não conforme':'Parcial',{x:cx,y:cy+eh+0.04,w:1.7,h:0.26,fontFace:FB,bold:true,fontSize:9,color:'FFFFFF',fill:{color:isNC?'C0392B':'C77700'},align:'center',valign:'middle'}); sl.addText(((obs[it.n]||'').trim()||_rawShort(it)).slice(0,90),{x:cx,y:cy+eh+0.33,w:ew,h:0.42,fontFace:FB,fontSize:9.5,color:ink,valign:'top'}); }); }
+    // ANTES / DEPOIS
+    baList.forEach(function(it){ var e=ba[it.n]; var n=it.n; sl=P.addSlide(); sl.background={color:'FFFFFF'};
+      sl.addShape(RECT,{x:0,y:0,w:SW,h:1.25,fill:{color:'163A5C'}});
+      sl.addText('Adequação de Segurança  |  '+(e.tema||_rawShort(it)),{x:0.5,y:0.16,w:12.3,h:0.58,fontFace:FH,bold:true,fontSize:23,color:'FFFFFF',valign:'middle'});
+      sl.addText([(c.razao||''),'Item '+n,(e.nrs||''),(dataFmt?('Auditoria de '+dataFmt):'')].filter(Boolean).join('   ·   '),{x:0.5,y:0.82,w:12.3,h:0.3,fontFace:FB,fontSize:11,color:'CDD8E4'});
+      var colY=1.25, colH=7.5-1.25-0.55, hw=SW/2;
+      sl.addShape(RECT,{x:0,y:colY,w:hw,h:colH,fill:{color:'FDEEF0'}}); sl.addShape(RECT,{x:0,y:colY,w:hw,h:0.5,fill:{color:'B4232E'}}); sl.addText('ANTES — Registro da auditoria',{x:0.3,y:colY,w:hw-0.4,h:0.5,fontFace:FH,bold:true,fontSize:14,color:'FFFFFF',valign:'middle'});
+      sl.addShape(RECT,{x:hw,y:colY,w:hw,h:colH,fill:{color:'EAF5EE'}}); sl.addShape(RECT,{x:hw,y:colY,w:hw,h:0.5,fill:{color:'1E7E43'}}); sl.addText('DEPOIS — Simulação proposta',{x:hw+0.3,y:colY,w:hw-0.4,h:0.5,fontFace:FH,bold:true,fontSize:14,color:'FFFFFF',valign:'middle'});
+      var imgW=hw*0.44, imgY=colY+0.7, imgH=Math.min(colH-1.0,3.3);
+      var da=baImgs[n]&&baImgs[n].antes; if(da){ try{ sl.addImage({data:da,x:0.3,y:imgY,w:imgW,h:imgH,sizing:{type:'cover',w:imgW,h:imgH}}); }catch(e2){} } else sl.addShape(ROUND,{x:0.3,y:imgY,w:imgW,h:2.2,fill:{color:'F2DADE'},rectRadius:0.06});
+      var dd=baImgs[n]&&baImgs[n].depois; if(dd){ try{ sl.addImage({data:dd,x:hw+0.3,y:imgY,w:imgW,h:imgH,sizing:{type:'cover',w:imgW,h:imgH}}); }catch(e3){} } else sl.addShape(ROUND,{x:hw+0.3,y:imgY,w:imgW,h:2.2,fill:{color:'DCEBE1'},rectRadius:0.06});
+      var txX=0.3+imgW+0.25, txW=hw-imgW-0.9, ty=imgY;
+      if(e.situacao){ sl.addText('Situação',{x:txX,y:ty,w:txW,h:0.3,fontFace:FH,bold:true,fontSize:13,color:'B4232E'}); sl.addText(e.situacao,{x:txX,y:ty+0.32,w:txW,h:1.1,fontFace:FB,fontSize:11,color:'28333C',valign:'top'}); ty+=1.55; }
+      if(e.riscos){ sl.addText('Riscos',{x:txX,y:ty,w:txW,h:0.3,fontFace:FH,bold:true,fontSize:13,color:'B4232E'}); sl.addText(e.riscos,{x:txX,y:ty+0.32,w:txW,h:1.5,fontFace:FB,fontSize:11,color:'28333C',valign:'top'}); }
+      var dX=hw+0.3+imgW+0.25, dty=imgY;
+      if(e.adequacao){ sl.addText('Adequação proposta',{x:dX,y:dty,w:txW,h:0.3,fontFace:FH,bold:true,fontSize:13,color:'1E7E43'}); sl.addText(e.adequacao,{x:dX,y:dty+0.32,w:txW,h:1.25,fontFace:FB,fontSize:11,color:'28333C',valign:'top'}); dty+=1.7; }
+      if(e.beneficios){ sl.addText('Benefícios esperados',{x:dX,y:dty,w:txW,h:0.3,fontFace:FH,bold:true,fontSize:13,color:'1E7E43'}); sl.addText(e.beneficios,{x:dX,y:dty+0.32,w:txW,h:1.1,fontFace:FB,fontSize:11,color:'28333C',valign:'top'}); }
+      sl.addShape(RECT,{x:0,y:7.5-0.55,w:SW,h:0.55,fill:{color:'163A5C'}}); sl.addText(e.footer||'Simulação ilustrativa · Projeto e eficácia sujeitos à validação técnica.',{x:0.5,y:7.5-0.55,w:10.3,h:0.55,fontFace:FB,fontSize:11,color:'CDD8E4',valign:'middle'}); logo(sl,11.7,7.5-0.47,0.33);
+    });
+    // O QUE ESTÁ EM JOGO
+    sl=P.addSlide(); sl.background={color:sage}; eyebrow(sl,'O que está em jogo'); head(sl,'Os riscos de deixar as pendências em aberto');
+    var jogo=[['Fiscalização do trabalho','Possível autuação e multa por item efetivamente infringido, conforme a NR-28.'],['Embargo ou interdição','Risco grave e iminente pode justificar embargo ou interdição pela autoridade (NR-3) — não é automático, mas é possível.'],['MPT e sindicato','O nível de conformidade tem reflexos sobre a atuação do Ministério Público do Trabalho e reivindicações sindicais.'],['Previdência (INSS)','Falhas na gestão de SST abrem espaço para questionamentos previdenciários.']];
+    var jw=(CW-0.3)/2, jh=1.45; jogo.forEach(function(p,ix){ var cx=ML+(ix%2)*(jw+0.3), cy=2.0+Math.floor(ix/2)*(jh+0.25); sl.addShape(ROUND,{x:cx,y:cy,w:jw,h:jh,fill:{color:'FFFFFF'},line:{color:line,width:1},rectRadius:0.06}); sl.addText(p[0],{x:cx+0.25,y:cy+0.18,w:jw-0.5,h:0.35,fontFace:FH,bold:true,fontSize:14,color:brand}); sl.addText(p[1],{x:cx+0.25,y:cy+0.58,w:jw-0.5,h:jh-0.72,fontFace:FB,fontSize:11.5,color:sub,valign:'top'}); });
+    var byy=2.0+2*(jh+0.25)+0.05; sl.addShape(ROUND,{x:ML,y:byy,w:CW,h:0.8,fill:{color:brand},rectRadius:0.06}); sl.addText([{text:'E acima de tudo, as pessoas: ',options:{bold:true,color:'FFFFFF'}},{text:'os riscos potenciais apontados nos itens críticos recaem sobre a integridade dos trabalhadores.',options:{color:'CFE6D9'}}],{x:ML+0.25,y:byy,w:CW-0.5,h:0.8,fontFace:FB,fontSize:13,valign:'middle'});
+    // PONTOS FORTES
+    if(strong.length){ sl=P.addSlide(); sl.background={color:brand}; eyebrow(sl,'Pontos fortes',true); head(sl,'O que já está funcionando bem',true); var fw=(CW-(strong.length-1)*0.3)/strong.length; strong.forEach(function(b,ix){ var cx=ML+ix*(fw+0.3); sl.addShape(ROUND,{x:cx,y:2.3,w:fw,h:1.8,fill:{color:'0F4A3A'},line:{color:'1C5A48',width:1},rectRadius:0.06}); sl.addShape(RECT,{x:cx,y:2.3,w:fw,h:0.08,fill:{color:'54DD93'}}); sl.addText(Math.round(b.pct)+'%',{x:cx+0.2,y:2.5,w:fw-0.4,h:0.7,fontFace:FH,bold:true,fontSize:30,color:'FFFFFF'}); sl.addText(b.name,{x:cx+0.2,y:3.25,w:fw-0.4,h:0.78,fontFace:FB,bold:true,fontSize:12,color:'FFFFFF',valign:'top'}); }); sl.addText([{text:'A base existe. O trabalho agora é de ',options:{color:'CFE6D9'}},{text:'ajuste e implantação',options:{bold:true,color:'FFFFFF'}},{text:' — não de começar do zero.',options:{color:'CFE6D9'}}],{x:ML,y:4.5,w:CW,h:0.6,fontFace:FB,fontSize:15}); }
+    // PLANO
+    sl=P.addSlide(); sl.background={color:sage2}; eyebrow(sl,'Plano de ação'); head(sl,pend+' pendências organizadas em três frentes');
+    var frentes=[[criticos.length,'1ª frente · Riscos críticos','C0392B',criticos],[programas.length,'2ª frente · Não conformidades','E0A82E',programas],[pcItems.length,'3ª frente · Ajustes parciais','1FA97F',pcItems]];
+    var fw2=(CW-0.6)/3, fh=4.5; frentes.forEach(function(fr,ix){ var cx=ML+ix*(fw2+0.3); sl.addShape(ROUND,{x:cx,y:2.0,w:fw2,h:fh,fill:{color:'FFFFFF'},line:{color:line,width:1},rectRadius:0.06}); sl.addShape(RECT,{x:cx,y:2.0,w:fw2,h:0.1,fill:{color:fr[2]}}); sl.addText(fr[0]+' '+(fr[0]===1?'item':'itens'),{x:cx+0.25,y:2.25,w:fw2-0.5,h:0.6,fontFace:FH,bold:true,fontSize:26,color:brand}); sl.addText(fr[1],{x:cx+0.25,y:2.95,w:fw2-0.5,h:0.35,fontFace:FH,bold:true,fontSize:11,color:fr[2]}); var li=fr[3].slice(0,6).map(function(it){return {text:_rawShort(it),options:{bullet:true,fontSize:11,color:ink,fontFace:FB,paraSpaceAfter:6,breakLine:true}};}); if(!li.length) li=[{text:'—',options:{fontSize:11,color:sub}}]; sl.addText(li,{x:cx+0.3,y:3.4,w:fw2-0.55,h:fh-1.6,valign:'top'}); });
+    // COMO A BRANTECH APOIA
+    sl=P.addSlide(); sl.background={color:sage}; eyebrow(sl,'Como a Brantech apoia'); head(sl,'Da auditoria à pendência encerrada');
+    var apoia=[['01','Diagnóstico e prioridades','Leitura do resultado por bloco e dos itens críticos'],['02','Projetos de adequação','Pátio, máquinas, elétrica e instalações de apoio'],['03','Treinamentos','NR-35, operação de máquinas, CIPA e ergonomia'],['04','Programas e documentos','PGR, PCMSO, FDS e proteção respiratória'],['05','Gestão do plano','Responsáveis e prazos para cada medida prevista'],['06','Acompanhamento','Visitas periódicas e evidências até comprovar a eficácia']];
+    var aw=(CW-0.6)/3, ah=1.9; apoia.forEach(function(p,ix){ var cx=ML+(ix%3)*(aw+0.3), cy=2.0+Math.floor(ix/3)*(ah+0.25); sl.addShape(ROUND,{x:cx,y:cy,w:aw,h:ah,fill:{color:'FFFFFF'},line:{color:line,width:1},rectRadius:0.06}); sl.addText(p[0],{x:cx+0.25,y:cy+0.15,w:aw-0.5,h:0.4,fontFace:FH,bold:true,fontSize:14,color:acc}); sl.addText(p[1],{x:cx+0.25,y:cy+0.56,w:aw-0.5,h:0.4,fontFace:FH,bold:true,fontSize:13,color:brand}); sl.addText(p[2],{x:cx+0.25,y:cy+0.98,w:aw-0.5,h:ah-1.1,fontFace:FB,fontSize:11,color:sub,valign:'top'}); });
+    // PRÓXIMOS PASSOS
+    sl=P.addSlide(); sl.background={color:'FFFFFF'}; eyebrow(sl,'Próximos passos'); head(sl,'Como seguimos a partir de hoje');
+    var steps=[['1','Validar o plano','Revisar as '+pend+' pendências com a direção da empresa'],['2','Definir responsáveis e prazos','Cronograma compatível com a gravidade de cada risco'],['3','Atacar os riscos críticos','Itens de maior risco de acidente primeiro'],['4','Acompanhar até encerrar','Evidências de execução e verificação de eficácia']];
+    steps.forEach(function(p,ix){ var y=2.1+ix*1.05; sl.addShape(ELL,{x:ML,y:y,w:0.55,h:0.55,fill:{color:'D7F0E2'}}); sl.addText(p[0],{x:ML,y:y,w:0.55,h:0.55,fontFace:FH,bold:true,fontSize:16,color:brand,align:'center',valign:'middle'}); sl.addText(p[1],{x:ML+0.8,y:y,w:6.6,h:0.4,fontFace:FH,bold:true,fontSize:15,color:brand}); sl.addText(p[2],{x:ML+0.8,y:y+0.42,w:6.6,h:0.5,fontFace:FB,fontSize:12,color:sub,valign:'top'}); });
+    logo(sl,9.8,2.6,0.7); sl.addText([{text:'Brantech — Comercial',options:{bold:true,color:ink,fontSize:14,breakLine:true}},{text:'[telefone] · [e-mail]',options:{color:sub,fontSize:12}}],{x:9.0,y:3.8,w:3.9,h:0.8,fontFace:FB,align:'center'}); if(c.auditor) sl.addText([{text:'Responsável técnico',options:{color:ink,fontSize:12,breakLine:true}},{text:c.auditor,options:{bold:true,color:ink,fontSize:13}}],{x:9.0,y:4.75,w:3.9,h:0.7,fontFace:FB,align:'center'});
+
+    var nm=(c.razao||'cliente').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w\-]+/g,'_').replace(/^_+|_+$/g,'').slice(0,40)||'cliente';
+    await P.writeFile({fileName:'Apresentacao_SST_'+nm+'.pptx'});
+  }catch(err){ alert('Não foi possível gerar o PowerPoint: '+((err&&err.message)||err)); }
+  finally{ if(btn){ btn.disabled=false; btn.innerHTML=lbl; } }
 }
 
 var _dkDeckEl, _dkSlides=[];

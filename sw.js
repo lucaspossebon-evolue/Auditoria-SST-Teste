@@ -2,7 +2,7 @@
    HTML: network-first (sempre pega a versão mais nova online; usa cache só offline).
    Estáticos (ícones/manifest) e fontes: cache-first.
    Troque o número em CACHE ao editar o app. */
-const CACHE = 'brantech-sst-teste-v6';
+const CACHE = 'brantech-sst-teste-v7';
 const FONTS = 'brantech-fonts-v1';
 const SHELL = [
   './',
@@ -11,7 +11,8 @@ const SHELL = [
   './icon-192.png',
   './icon-512.png',
   './icon-512-maskable.png',
-  './apple-touch-icon.png'
+  './apple-touch-icon.png',
+  './pptxgen.bundle.js'
 ];
 
 self.addEventListener('install', (e) => {
