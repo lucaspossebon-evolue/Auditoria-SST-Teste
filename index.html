@@ -635,6 +635,9 @@ body.pdf-export #report, body.pdf-export #plan-report{ border:none !important; b
 #deckOv .dk-ba .ba-antes .ba-txt h4{color:#B4232E}
 #deckOv .dk-ba .ba-depois .ba-txt h4{color:#1E7E43}
 #deckOv .dk-ba .ba-txt p{margin:0 0 13px;font-size:13.5px;line-height:1.45;color:#28333c}
+#deckOv .dk-ba .ba-prompt{flex:0 0 44%;background:#f3faf6;border:1px dashed #1E7E43;border-radius:8px;padding:11px 13px;align-self:stretch}
+#deckOv .dk-ba .ba-prompt-lbl{display:block;font-family:'Poppins',system-ui,sans-serif;font-weight:600;font-size:11px;letter-spacing:.02em;color:#1E7E43;margin-bottom:6px;text-transform:uppercase}
+#deckOv .dk-ba .ba-prompt p{margin:0;font-size:12px;line-height:1.45;color:#2c3a33;font-style:italic}
 #deckOv .dk-ba .ba-noimg{display:flex;align-items:center;justify-content:center;aspect-ratio:4/3;color:#8aa2a8;font-size:12.5px;text-align:center;padding:8px}
 #deckOv .dk-ba .ba-pending{background:repeating-linear-gradient(45deg,#f3f6f4,#f3f6f4 8px,#eaefea 8px,#eaefea 16px);color:#6b8578}
 #deckOv .dk-ba .ba-foot{background:#163a5c;color:#cdd8e4;padding:9px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:12px}
@@ -2573,7 +2576,11 @@ function renderBASlides(){
   return cands.map(function(it){
     var e=ba[it.n]; var n=it.n;
     var ph=_baFirstPhoto(n); var antes=(ph&&thumbURL[ph.id])?'<img src="'+thumbURL[ph.id]+'" alt="">':'<div class="ba-noimg">Sem foto do antes</div>';
-    var dep=(e.depoisId&&thumbURL[e.depoisId])?'<img src="'+thumbURL[e.depoisId]+'" alt="">':'<div class="ba-noimg ba-pending">Imagem do depois pendente</div>';
+    var hasDepImg=e.depoisId&&thumbURL[e.depoisId];
+    var depBar=(!hasDepImg&&e.depoisPrompt)?'DEPOIS — Prompt para IA':'DEPOIS — Simulação proposta';
+    var depVisual=hasDepImg?('<div class="ba-img"><img src="'+thumbURL[e.depoisId]+'" alt=""></div>')
+      :(e.depoisPrompt?('<div class="ba-prompt"><span class="ba-prompt-lbl">Prompt para gerar o “depois” com IA</span><p>'+_dkEsc(e.depoisPrompt)+'</p></div>')
+      :('<div class="ba-img"><div class="ba-noimg ba-pending">Imagem do depois pendente</div></div>'));
     var sub=[_dkEsc(c.razao||''),'Item '+n,(e.nrs?_dkEsc(e.nrs):''),(dataFmt?('Auditoria de '+dataFmt):'')].filter(Boolean).join(' · ');
     return '<section class="dk-s dk-ba"><div class="ba-wrap">'+
       '<div class="ba-head"><h3>Adequação de Segurança | '+_dkEsc(e.tema||_dkShort(it))+'</h3><p>'+sub+'</p></div>'+
@@ -2581,7 +2588,7 @@ function renderBASlides(){
         '<div class="ba-col ba-antes"><div class="ba-bar ba-bar-r">ANTES — Registro da auditoria</div><div class="ba-body"><div class="ba-img">'+antes+'</div><div class="ba-txt">'+
           (e.situacao?('<h4>Situação</h4><p>'+_dkEsc(e.situacao)+'</p>'):'')+
           (e.riscos?('<h4>Riscos</h4><p>'+_dkEsc(e.riscos)+'</p>'):'')+'</div></div></div>'+
-        '<div class="ba-col ba-depois"><div class="ba-bar ba-bar-g">DEPOIS — Simulação proposta</div><div class="ba-body"><div class="ba-img">'+dep+'</div><div class="ba-txt">'+
+        '<div class="ba-col ba-depois"><div class="ba-bar ba-bar-g">'+depBar+'</div><div class="ba-body">'+depVisual+'<div class="ba-txt">'+
           (e.adequacao?('<h4>Adequação proposta</h4><p>'+_dkEsc(e.adequacao)+'</p>'):'')+
           (e.beneficios?('<h4>Benefícios esperados</h4><p>'+_dkEsc(e.beneficios)+'</p>'):'')+'</div></div></div>'+
       '</div>'+
@@ -2621,6 +2628,7 @@ function renderBAEditor(){
       '<label class="ba-ed-f">NRs / Base legal<input value="'+escA(e.nrs)+'" oninput="baSet('+n+',\'nrs\',this.value)"></label>'+
       '<div class="ba-ed-imgs"><div class="ba-ed-ph"><span>Antes (auditoria)</span><div class="ba-ed-thumb">'+antes+'</div></div>'+
         '<div class="ba-ed-ph"><span>Depois</span><div class="ba-ed-thumb">'+dep+'</div><div class="ba-ed-upl"><label class="ba-ed-btn">'+(e.depoisId?'Trocar':'Enviar depois')+'<input type="file" accept="image/*" style="display:none" onchange="baUpload('+n+',this)"></label>'+(e.depoisId?'<button class="ba-ed-btn ghost" onclick="baRemoveDepois('+n+')">Remover</button>':'')+'</div></div></div>'+
+      '<label class="ba-ed-f">Prompt do “depois” para IA <small style="opacity:.7">(usado quando não há imagem)</small><textarea rows="3" placeholder="Texto para colar numa IA de imagem e gerar o depois" oninput="baSet('+n+',\'depoisPrompt\',this.value)">'+escH(e.depoisPrompt||'')+'</textarea></label>'+
       '<label class="ba-ed-f">Situação<textarea rows="2" oninput="baSet('+n+',\'situacao\',this.value)">'+escH(e.situacao)+'</textarea></label>'+
       '<label class="ba-ed-f">Riscos<textarea rows="2" oninput="baSet('+n+',\'riscos\',this.value)">'+escH(e.riscos)+'</textarea></label>'+
       '<label class="ba-ed-f">Adequação proposta<textarea rows="2" oninput="baSet('+n+',\'adequacao\',this.value)">'+escH(e.adequacao)+'</textarea></label>'+
@@ -2866,16 +2874,20 @@ async function gerarPptx(btn){
       sl.addText([(c.razao||''),'Item '+n,(e.nrs||''),(dataFmt?('Auditoria de '+dataFmt):'')].filter(Boolean).join('   ·   '),{x:0.5,y:0.82,w:12.3,h:0.3,fontFace:FB,fontSize:11,color:'CDD8E4'});
       var colY=1.25, colH=7.5-1.25-0.55, hw=SW/2;
       sl.addShape(RECT,{x:0,y:colY,w:hw,h:colH,fill:{color:'FDEEF0'}}); sl.addShape(RECT,{x:0,y:colY,w:hw,h:0.5,fill:{color:'B4232E'}}); sl.addText('ANTES — Registro da auditoria',{x:0.3,y:colY,w:hw-0.4,h:0.5,fontFace:FH,bold:true,fontSize:14,color:'FFFFFF',valign:'middle'});
-      sl.addShape(RECT,{x:hw,y:colY,w:hw,h:colH,fill:{color:'EAF5EE'}}); sl.addShape(RECT,{x:hw,y:colY,w:hw,h:0.5,fill:{color:'1E7E43'}}); sl.addText('DEPOIS — Simulação proposta',{x:hw+0.3,y:colY,w:hw-0.4,h:0.5,fontFace:FH,bold:true,fontSize:14,color:'FFFFFF',valign:'middle'});
+      var depPrompt=!(baImgs[n]&&baImgs[n].depois)&&!!e.depoisPrompt;
+      sl.addShape(RECT,{x:hw,y:colY,w:hw,h:colH,fill:{color:'EAF5EE'}}); sl.addShape(RECT,{x:hw,y:colY,w:hw,h:0.5,fill:{color:'1E7E43'}}); sl.addText(depPrompt?'DEPOIS — Prompt para IA':'DEPOIS — Simulação proposta',{x:hw+0.3,y:colY,w:hw-0.4,h:0.5,fontFace:FH,bold:true,fontSize:14,color:'FFFFFF',valign:'middle'});
       var imgW=hw*0.44, imgY=colY+0.7, imgH=Math.min(colH-1.0,3.3);
       var da=baImgs[n]&&baImgs[n].antes; if(da){ try{ sl.addImage({data:da,x:0.3,y:imgY,w:imgW,h:imgH,sizing:{type:'cover',w:imgW,h:imgH}}); }catch(e2){} } else sl.addShape(ROUND,{x:0.3,y:imgY,w:imgW,h:2.2,fill:{color:'F2DADE'},rectRadius:0.06});
-      var dd=baImgs[n]&&baImgs[n].depois; if(dd){ try{ sl.addImage({data:dd,x:hw+0.3,y:imgY,w:imgW,h:imgH,sizing:{type:'cover',w:imgW,h:imgH}}); }catch(e3){} } else sl.addShape(ROUND,{x:hw+0.3,y:imgY,w:imgW,h:2.2,fill:{color:'DCEBE1'},rectRadius:0.06});
+      var dd=baImgs[n]&&baImgs[n].depois;
+      if(dd){ try{ sl.addImage({data:dd,x:hw+0.3,y:imgY,w:imgW,h:imgH,sizing:{type:'cover',w:imgW,h:imgH}}); }catch(e3){} }
+      else if(e.depoisPrompt){ sl.addShape(ROUND,{x:hw+0.3,y:imgY,w:imgW,h:imgH,fill:{color:'F3FAF6'},line:{color:'1E7E43',width:1,dashType:'dash'},rectRadius:0.06}); sl.addText('PROMPT PARA IA — GERAR O “DEPOIS”',{x:hw+0.45,y:imgY+0.13,w:imgW-0.3,h:0.3,fontFace:FH,bold:true,fontSize:9.5,color:'1E7E43'}); sl.addText(e.depoisPrompt,{x:hw+0.45,y:imgY+0.52,w:imgW-0.3,h:imgH-0.68,fontFace:FB,italic:true,fontSize:9.5,color:'2C3A33',valign:'top'}); }
+      else sl.addShape(ROUND,{x:hw+0.3,y:imgY,w:imgW,h:2.2,fill:{color:'DCEBE1'},rectRadius:0.06});
       var txX=0.3+imgW+0.25, txW=hw-imgW-0.9, ty=imgY;
       if(e.situacao){ sl.addText('Situação',{x:txX,y:ty,w:txW,h:0.3,fontFace:FH,bold:true,fontSize:13,color:'B4232E'}); sl.addText(e.situacao,{x:txX,y:ty+0.32,w:txW,h:1.1,fontFace:FB,fontSize:11,color:'28333C',valign:'top'}); ty+=1.55; }
       if(e.riscos){ sl.addText('Riscos',{x:txX,y:ty,w:txW,h:0.3,fontFace:FH,bold:true,fontSize:13,color:'B4232E'}); sl.addText(e.riscos,{x:txX,y:ty+0.32,w:txW,h:1.5,fontFace:FB,fontSize:11,color:'28333C',valign:'top'}); }
       var dX=hw+0.3+imgW+0.25, dty=imgY;
-      if(e.adequacao){ sl.addText('Adequação proposta',{x:dX,y:dty,w:txW,h:0.3,fontFace:FH,bold:true,fontSize:13,color:'1E7E43'}); sl.addText(e.adequacao,{x:dX,y:dty+0.32,w:txW,h:1.25,fontFace:FB,fontSize:11,color:'28333C',valign:'top'}); dty+=1.7; }
-      if(e.beneficios){ sl.addText('Benefícios esperados',{x:dX,y:dty,w:txW,h:0.3,fontFace:FH,bold:true,fontSize:13,color:'1E7E43'}); sl.addText(e.beneficios,{x:dX,y:dty+0.32,w:txW,h:1.1,fontFace:FB,fontSize:11,color:'28333C',valign:'top'}); }
+      if(e.adequacao){ sl.addText('Adequação proposta',{x:dX,y:dty,w:txW,h:0.3,fontFace:FH,bold:true,fontSize:12.5,color:'1E7E43'}); sl.addText(e.adequacao,{x:dX,y:dty+0.32,w:txW,h:1.7,fontFace:FB,fontSize:10.5,color:'28333C',valign:'top'}); dty+=2.25; }
+      if(e.beneficios){ sl.addText('Benefícios esperados',{x:dX,y:dty,w:txW,h:0.3,fontFace:FH,bold:true,fontSize:12.5,color:'1E7E43'}); sl.addText(e.beneficios,{x:dX,y:dty+0.32,w:txW,h:1.3,fontFace:FB,fontSize:10.5,color:'28333C',valign:'top'}); }
       sl.addShape(RECT,{x:0,y:7.5-0.55,w:SW,h:0.55,fill:{color:'163A5C'}}); sl.addText(e.footer||'Simulação ilustrativa · Projeto e eficácia sujeitos à validação técnica.',{x:0.5,y:7.5-0.55,w:10.3,h:0.55,fontFace:FB,fontSize:11,color:'CDD8E4',valign:'middle'}); logo(sl,11.7,7.5-0.47,0.33);
     });
     // O QUE ESTÁ EM JOGO
