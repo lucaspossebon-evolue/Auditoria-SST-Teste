@@ -2424,7 +2424,7 @@ function setCompany(k,v){ state.company[k]=v; save(); renderTopIndex(); }
    NAV
    ============================================================ */
 /* Versão do app — ATUALIZE aqui a cada publicação (deve casar com o número do service worker em sw.js). */
-const APP_VERSION = 'TESTE · v10 · evidências';
+const APP_VERSION = 'TESTE · v11 · ponto crítico';
 const NAV=[
   ['empresa','Empresa','M3 21h18 M5 21V7l7-4 7 4v14 M9 9h.01 M15 9h.01 M9 13h.01 M15 13h.01 M9 17h.01 M15 17h.01'],
   ['auditoria','Auditoria','M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11'],
@@ -2722,7 +2722,7 @@ function renderDeckHTML(){
     foot('Conformidade alta ≥ 80% · parcial 50–79% · baixa &lt; 50%')+'</div></section>');
   // 5 PONTO CRÍTICO (se houver bloco crítico com NC)
   if(worst && worstNCn>0){
-    var cl=worstNC.slice(0,6).map(function(it){return '<div>'+_dkShort(it)+'</div>';}).join('');
+    var cl=worstNC.slice(0,6).map(function(it){return '<div>'+_dkEsc(_critAction(it))+'</div>';}).join('');
     S.push('<section class="dk-s dk-dark"><div class="dk-in">'+
       '<p class="dk-eyebrow">Ponto crítico</p><div class="dk-crit">'+worstNCn+' de '+worstTot+'</div>'+
       '<h2 class="dk-head" style="font-size:clamp(20px,3vw,32px);max-width:900px">itens de '+_dkEsc(worst.name.toLowerCase())+' estão não conformes — o maior risco de acidente grave</h2>'+
@@ -2810,6 +2810,7 @@ function renderDeckHTML(){
 function _loadPptxLib(){ return new Promise(function(res,rej){ if(window.PptxGenJS){res();return;} var s=document.createElement('script'); s.src='pptxgen.bundle.js'; s.onload=function(){res();}; s.onerror=function(){rej(new Error('Falha ao carregar a biblioteca do PowerPoint (precisa de internet na primeira vez).'));}; document.head.appendChild(s); }); }
 function _imgData(id){ return new Promise(function(res){ if(!id){res(null);return;} idbGet(id).then(function(rec){ if(!rec||!rec.blob){res(null);return;} var fr=new FileReader(); fr.onload=function(){res(fr.result);}; fr.onerror=function(){res(null);}; fr.readAsDataURL(rec.blob); }).catch(function(){res(null);}); }); }
 function _rawShort(it){ var t=(it.servico&&it.servico.length>2&&it.servico.length<70)?it.servico:(it.req||''); t=t.split('?')[0].trim(); if(t.length>62){t=t.slice(0,60).replace(/\s+\S*$/,'')+'…';} return t; }
+function _critAction(it){ var t=(it.acao||it.servico||'').trim(); var seg=t.split(/[;.]/)[0].trim(); if(!seg) seg=t.replace(/[…\s,;.]+$/,''); seg=seg.replace(/[…\s,;]+$/,''); return seg; }
 async function gerarPptx(btn){
   if(typeof noAud==='function' && noAud()){ alert('Abra uma auditoria primeiro.'); return; }
   var lbl=''; if(btn){ lbl=btn.innerHTML; btn.disabled=true; btn.textContent='Gerando…'; }
@@ -2865,7 +2866,7 @@ async function gerarPptx(btn){
     var by=2.1, bh=0.46, gap=0.14, nb=sorted.length, availH=7.5-by-0.5; if((bh+gap)*nb>availH){ bh=Math.max(0.24,(availH/nb)-gap); }
     sorted.forEach(function(b,ix){ var y=by+ix*(bh+gap); var col=b.pct>=80?'1FA97F':(b.pct>=50?'E0A82E':'C0392B'); sl.addText(b.name,{x:ML,y:y,w:3.5,h:bh,fontFace:FB,fontSize:11.5,color:ink,valign:'middle'}); var tx=ML+3.6, tw=CW-3.6-1.7; sl.addShape(RECT,{x:tx,y:y+bh*0.2,w:tw,h:bh*0.6,fill:{color:'D7E3DB'}}); sl.addShape(RECT,{x:tx,y:y+bh*0.2,w:Math.max(0.03,tw*b.pct/100),h:bh*0.6,fill:{color:col}}); sl.addText([{text:String(Math.round(b.pct*10)/10).replace('.',',')+'% ',options:{bold:true,color:brand}},{text:(b.pct>=80?'alta':(b.pct>=50?'parcial':'baixa')),options:{color:sub}}],{x:tx+tw+0.12,y:y,w:1.55,h:bh,fontFace:FB,fontSize:11,valign:'middle'}); });
     // PONTO CRÍTICO
-    if(worst&&worstNCn>0){ sl=P.addSlide(); sl.background={color:brand}; eyebrow(sl,'Ponto crítico',true); sl.addText(worstNCn+' de '+worstTot,{x:ML,y:1.35,w:CW,h:1.4,fontFace:FH,bold:true,fontSize:64,color:'FB7C62'}); sl.addText('itens de '+worst.name.toLowerCase()+' estão não conformes — o maior risco de acidente grave',{x:ML,y:2.85,w:CW,h:1.1,fontFace:FH,bold:true,fontSize:21,color:'FFFFFF',valign:'top'}); worstNC.slice(0,6).forEach(function(it,ix){ var cx=ML+(ix%2)*(CW/2), cy=4.3+Math.floor(ix/2)*0.62; sl.addShape(RECT,{x:cx,y:cy+0.06,w:0.06,h:0.42,fill:{color:'FB7C62'}}); sl.addText(_rawShort(it),{x:cx+0.18,y:cy,w:CW/2-0.4,h:0.54,fontFace:FB,fontSize:13,color:'EAF6EF',valign:'middle'}); }); }
+    if(worst&&worstNCn>0){ sl=P.addSlide(); sl.background={color:brand}; eyebrow(sl,'Ponto crítico',true); sl.addText(worstNCn+' de '+worstTot,{x:ML,y:1.35,w:CW,h:1.4,fontFace:FH,bold:true,fontSize:64,color:'FB7C62'}); sl.addText('itens de '+worst.name.toLowerCase()+' estão não conformes — o maior risco de acidente grave',{x:ML,y:2.85,w:CW,h:1.1,fontFace:FH,bold:true,fontSize:21,color:'FFFFFF',valign:'top'}); worstNC.slice(0,6).forEach(function(it,ix){ var cx=ML+(ix%2)*(CW/2), cy=4.25+Math.floor(ix/2)*0.95; sl.addShape(RECT,{x:cx,y:cy+0.05,w:0.06,h:0.66,fill:{color:'FB7C62'}}); sl.addText(_critAction(it),{x:cx+0.18,y:cy,w:CW/2-0.45,h:0.82,fontFace:FB,fontSize:12.5,color:'EAF6EF',valign:'top',lineSpacingMultiple:1.0,fit:'shrink'}); }); }
     // EVIDÊNCIAS
     if(ev.length){ sl=P.addSlide(); sl.background={color:sage2}; eyebrow(sl,'Evidências de campo'); head(sl,'O que a equipe encontrou na operação');
       var nE=ev.length, egap=0.22, ew=(CW-(nE-1)*egap)/nE, ph=2.55, ey=2.15;
