@@ -524,11 +524,15 @@ body.pdf-export #report, body.pdf-export #plan-report{ border:none !important; b
 #deckOv *{box-sizing:border-box}
 #deckOv .dk-deck{height:100%;width:100%;overflow-y:auto;scroll-snap-type:y mandatory;scroll-behavior:smooth;-webkit-overflow-scrolling:touch}
 #deckOv .dk-close{position:fixed;top:calc(10px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));z-index:25;background:rgba(12,59,46,.92);color:#fff;border:none;border-radius:50%;width:40px;height:40px;font:600 17px/1 'Inter',system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.32)}
-#deckOv .dk-nav{position:fixed;left:0;right:0;bottom:0;z-index:24;display:flex;align-items:center;gap:10px;padding:11px calc(14px + env(safe-area-inset-right)) calc(11px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));background:linear-gradient(180deg,rgba(11,21,18,0),rgba(11,21,18,.82) 38%,#0b1512)}
+#deckOv .dk-nav{position:fixed;left:0;right:0;bottom:0;z-index:24;display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:11px calc(14px + env(safe-area-inset-right)) calc(11px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));background:linear-gradient(180deg,rgba(11,21,18,0),rgba(11,21,18,.82) 38%,#0b1512)}
+#deckOv .dk-nav .dk-acts{display:flex;gap:7px;margin-left:auto;flex-wrap:wrap;justify-content:flex-end;align-items:center}
+#deckOv .dk-nav .dk-acts .dk-btn{padding:11px 13px;font-size:13px;gap:5px}
+#deckOv .dk-nav .dk-ba{background:#2f628f;color:#fff}
+#deckOv .dk-nav .dk-pptx{background:#C43E1C;color:#fff}
 #deckOv .dk-nav .dk-btn{appearance:none;-webkit-appearance:none;border:none;border-radius:24px;font:700 14px/1 'Inter',system-ui,sans-serif;padding:13px 18px;cursor:pointer;display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
 #deckOv .dk-nav .dk-back{background:rgba(255,255,255,.16);color:#fff}
 #deckOv .dk-nav .dk-back:active{background:rgba(255,255,255,.3)}
-#deckOv .dk-nav .dk-share{background:#1FA97F;color:#fff;margin-left:auto}
+#deckOv .dk-nav .dk-share{background:#1FA97F;color:#fff}
 #deckOv .dk-nav .dk-share:disabled{opacity:.6}
 #deckOv .dk-nav .dk-count{color:#CFE6D9;font:600 13px 'Inter',system-ui,sans-serif;padding:0 4px;min-width:50px;text-align:center}
 #deckOv .dk-deck>.dk-s{padding-bottom:calc(6vh + 84px)}
@@ -650,7 +654,7 @@ body.pdf-export #report, body.pdf-export #plan-report{ border:none !important; b
 #deckOv .dk-pdf .dk-ba .ba-cols{grid-template-columns:1fr 1fr!important}
 #deckOv .dk-pdf .dk-ba .ba-body{flex-direction:row!important;padding:16px 18px!important}
 /* ===== Editor Antes/Depois ===== */
-#baOv{position:fixed;inset:0;z-index:9998;background:#0f1a22;display:none;flex-direction:column;color:#eaf0ee;font-family:'Inter',system-ui,sans-serif}
+#baOv{position:fixed;inset:0;z-index:10001;background:#0f1a22;display:none;flex-direction:column;color:#eaf0ee;font-family:'Inter',system-ui,sans-serif}
 #baOv.on{display:flex}
 #baOv .ba-ed-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;background:#10212c;border-bottom:1px solid rgba(255,255,255,.08)}
 #baOv .ba-ed-top b{font-size:16px}
@@ -779,17 +783,9 @@ body.pdf-export #report, body.pdf-export #plan-report{ border:none !important; b
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v8H6z"/></svg>
         Imprimir / PDF
       </button>
-      <button class="btn btn-ba" onclick="openBAEditor()">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="8" height="16" rx="1"/><rect x="13" y="4" width="8" height="16" rx="1"/></svg>
-        Antes/Depois
-      </button>
       <button class="btn btn-apres" onclick="openDeck()">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
         Apresentação
-      </button>
-      <button class="btn btn-pptx" onclick="gerarPptx(this)">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4z"/><path d="M8 9h4a2 2 0 0 1 0 4H8V9zm0 0v7"/></svg>
-        PowerPoint
       </button>
     </div>
     <div class="doc" id="report"></div>
@@ -2426,7 +2422,7 @@ function setCompany(k,v){ state.company[k]=v; save(); renderTopIndex(); }
    NAV
    ============================================================ */
 /* Versão do app — ATUALIZE aqui a cada publicação (deve casar com o número do service worker em sw.js). */
-const APP_VERSION = 'TESTE · v15 · botoes relatorio';
+const APP_VERSION = 'TESTE · v16 · apresentacao unificada';
 const NAV=[
   ['empresa','Empresa','M3 21h18 M5 21V7l7-4 7 4v14 M9 9h.01 M15 9h.01 M9 13h.01 M15 13h.01 M9 17h.01 M15 17h.01'],
   ['auditoria','Auditoria','M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11'],
@@ -2526,7 +2522,7 @@ if('serviceWorker' in navigator){
   });
 }
 </script>
-<div id="deckOv"><button class="dk-close" onclick="closeDeck()" aria-label="Fechar">✕</button><div class="dk-deck" id="dkDeck"></div><div class="dk-nav"><button class="dk-btn dk-back" onclick="closeDeck()">‹ Voltar ao app</button><span class="dk-count" id="dkCounter">1</span><button class="dk-btn dk-share" onclick="sharePdfDeck(this)"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="M7 8l5-5 5 5"/><path d="M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg> Compartilhar PDF</button></div></div>
+<div id="deckOv"><button class="dk-close" onclick="closeDeck()" aria-label="Fechar">✕</button><div class="dk-deck" id="dkDeck"></div><div class="dk-nav"><button class="dk-btn dk-back" onclick="closeDeck()">‹ Voltar</button><span class="dk-count" id="dkCounter">1</span><div class="dk-acts"><button class="dk-btn dk-ba" onclick="openBAEditor()"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="8" height="16" rx="1"/><rect x="13" y="4" width="8" height="16" rx="1"/></svg> Antes/Depois</button><button class="dk-btn dk-pptx" onclick="gerarPptx(this)"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4z"/><path d="M8 9h4a2 2 0 0 1 0 4H8V9zm0 0v7"/></svg> PowerPoint</button><button class="dk-btn dk-share" onclick="sharePdfDeck(this)"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="M7 8l5-5 5 5"/><path d="M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg> PDF</button></div></div></div>
 <script>/* ===== Deck de apresentação — gerado a partir da auditoria (versão TESTE) ===== */
 function _dkEsc(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
 function _dkShort(it){
@@ -2616,7 +2612,7 @@ function openBAEditor(){
   ov.classList.add('on'); document.body.style.overflow='hidden';
   _baHydrate().then(renderBAEditor);
 }
-function closeBAEditor(){ var ov=document.getElementById('baOv'); if(ov) ov.classList.remove('on'); document.body.style.overflow=''; }
+function closeBAEditor(){ var ov=document.getElementById('baOv'); if(ov) ov.classList.remove('on'); document.body.style.overflow=''; var dk=document.getElementById('deckOv'); if(dk&&dk.classList.contains('on')){ document.body.style.overflow='hidden'; openDeck(); } }
 function renderBAEditor(){
   var body=document.getElementById('baEdBody'); if(!body) return;
   body.innerHTML=baCandidates().map(function(it){
