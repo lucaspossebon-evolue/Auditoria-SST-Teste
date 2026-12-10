@@ -2424,7 +2424,7 @@ function setCompany(k,v){ state.company[k]=v; save(); renderTopIndex(); }
    NAV
    ============================================================ */
 /* Versão do app — ATUALIZE aqui a cada publicação (deve casar com o número do service worker em sw.js). */
-const APP_VERSION = 'TESTE · v13 · logo oficial';
+const APP_VERSION = 'TESTE · v14 · prompt auto';
 const NAV=[
   ['empresa','Empresa','M3 21h18 M5 21V7l7-4 7 4v14 M9 9h.01 M15 9h.01 M9 13h.01 M15 13h.01 M9 17h.01 M15 17h.01'],
   ['auditoria','Auditoria','M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11'],
@@ -2565,7 +2565,7 @@ function baDefault(n){
   if(tema.length>60) tema=tema.slice(0,58).replace(/\s+\S*$/,'')+'…';
   var nrs=(rp.base||'').split('\n').map(function(s){ var m=s.match(/NR-?\s*\d+/i); return m?m[0].toUpperCase().replace(/\s+/g,'-'):''; }).filter(Boolean);
   nrs=nrs.filter(function(v,i){return nrs.indexOf(v)===i;}).join(', ');
-  return { tema:tema, nrs:nrs, situacao:(obs[n]||'').trim(), riscos:rp.risco, adequacao:(it.acao||'').trim(), beneficios:'', footer:'Simulação ilustrativa · Projeto e eficácia sujeitos à validação técnica.', depoisId:null, include:!!_baFirstPhoto(n) };
+  return { tema:tema, nrs:nrs, situacao:(obs[n]||'').trim(), riscos:rp.risco, adequacao:(it.acao||'').trim(), beneficios:'', evCap:_evShort(it), depoisPrompt:_depPrompt(it), footer:'Simulação ilustrativa · Projeto e eficácia sujeitos à validação técnica.', depoisId:null, include:!!_baFirstPhoto(n) };
 }
 function baEntry(n){ if(!ba[n]){ ba[n]=baDefault(n); } return ba[n]; }
 function renderBASlides(){
@@ -2735,7 +2735,7 @@ function renderDeckHTML(){
       var ph=(attach[it.n]||[]).filter(function(a){return (a.type||'').indexOf('image')===0 && thumbURL[a.id];})[0];
       var img=ph? '<img src="'+thumbURL[ph.id]+'" alt="">' : '📷';
       var isNC=answers[it.n]==='NC';
-      var cap=(ba[it.n]&&ba[it.n].evCap)||_dkShort(it);
+      var cap=(ba[it.n]&&ba[it.n].evCap)||_evShort(it);
       return '<div class="box"><div class="ph">'+img+'</div><span class="tag '+(isNC?'nc':'pc')+'">'+(isNC?'Não conforme':'Parcial')+'</span><div class="cap">'+_dkEsc(cap)+'</div></div>';
     }).join('');
     S.push('<section class="dk-s dk-light2"><div class="dk-in">'+
@@ -2811,6 +2811,13 @@ function _loadPptxLib(){ return new Promise(function(res,rej){ if(window.PptxGen
 function _imgData(id){ return new Promise(function(res){ if(!id){res(null);return;} idbGet(id).then(function(rec){ if(!rec||!rec.blob){res(null);return;} var fr=new FileReader(); fr.onload=function(){res(fr.result);}; fr.onerror=function(){res(null);}; fr.readAsDataURL(rec.blob); }).catch(function(){res(null);}); }); }
 function _rawShort(it){ var t=(it.servico&&it.servico.length>2&&it.servico.length<70)?it.servico:(it.req||''); t=t.split('?')[0].trim(); if(t.length>62){t=t.slice(0,60).replace(/\s+\S*$/,'')+'…';} return t; }
 function _critAction(it){ var t=(it.acao||it.servico||'').trim(); var seg=t.split(/[;.]/)[0].trim(); if(!seg) seg=t.replace(/[…\s,;.]+$/,''); seg=seg.replace(/[…\s,;]+$/,''); return seg; }
+function _evShort(it){ var n=it.n; var cst=((typeof obs!=='undefined'&&obs[n])||'').trim(); var cap='';
+  if(cst){ cap=cst.split(/[;.]/)[0]; cap=cap.replace(/^foi\s+identificad[ao]s?\s+(que\s+)?/i,'').replace(/^(a|o|as|os)\s+(ausência|presença|inadequação|falta|não[-\s]conformidade)/i,'$2').trim(); if(cap) cap=cap.charAt(0).toUpperCase()+cap.slice(1); }
+  if(!cap){ cap=(it.servico&&it.servico.length>2)?it.servico:((it.req||'').split('?')[0]); cap=cap.replace(/[…\s,;:.]+$/,'').split(/[;.]/)[0].trim(); }
+  if(cap.length>52){ var ci=cap.lastIndexOf(',',60); if(ci>=28) cap=cap.slice(0,ci); }
+  if(cap.length>82){ cap=cap.slice(0,80).replace(/\s+\S*$/,''); }
+  return cap; }
+function _depPrompt(it){ var ad=(it.acao||'').trim(); if(!ad) return ''; var parts=ad.split(/(?<=[.!?])\s+/).slice(0,2).join(' ').trim(); parts=parts.replace(/[…\s]+$/,''); if(!/[.!?]$/.test(parts)) parts+='.'; var head=parts.charAt(0).toLowerCase()+parts.slice(1); return 'Edite esta foto mantendo o mesmo ambiente, ângulo e iluminação. Mostre a situação corrigida: '+head+' Resultado fotorrealista, como foto real do mesmo local após a adequação; não altere a estrutura do ambiente.'; }
 async function gerarPptx(btn){
   if(typeof noAud==='function' && noAud()){ alert('Abra uma auditoria primeiro.'); return; }
   var lbl=''; if(btn){ lbl=btn.innerHTML; btn.disabled=true; btn.textContent='Gerando…'; }
@@ -2875,7 +2882,7 @@ async function gerarPptx(btn){
         else sl.addShape(ROUND,{x:cx,y:ey,w:ew,h:ph,fill:{color:'CFD8D3'},rectRadius:0.05});
         var isNC=answers[it.n]==='NC';
         sl.addText(isNC?'Não conforme':'Parcial',{x:cx,y:ey+ph+0.07,w:1.45,h:0.26,fontFace:FB,bold:true,fontSize:8.5,color:'FFFFFF',fill:{color:isNC?'C0392B':'C77700'},align:'center',valign:'middle'});
-        var cap=(ba[it.n]&&ba[it.n].evCap)||_rawShort(it);
+        var cap=(ba[it.n]&&ba[it.n].evCap)||_evShort(it);
         sl.addText(cap,{x:cx,y:ey+ph+0.42,w:ew,h:1.0,fontFace:FB,fontSize:9.5,color:ink,valign:'top',lineSpacingMultiple:0.98});
       });
       sl.addText('Todas as constatações têm registro fotográfico e base normativa no relatório completo.',{x:ML,y:ey+ph+1.5,w:CW,h:0.4,fontFace:FB,italic:true,fontSize:11,color:sub});
