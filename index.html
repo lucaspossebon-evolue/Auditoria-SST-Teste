@@ -573,7 +573,7 @@ body.pdf-export #report, body.pdf-export #plan-report{ border:none !important; b
 #deckOv .dk-cl div{border-left:3px solid #FB7C62;padding:2px 0 2px 13px;font-size:14.5px;color:#EAF6EF}
 #deckOv .dk-ev{display:grid;grid-template-columns:repeat(6,1fr);gap:11px}
 #deckOv .dk-ev .box{display:flex;flex-direction:column}
-#deckOv .dk-ev .ph{aspect-ratio:4/3;border-radius:10px;background:linear-gradient(135deg,#cfd8d3,#e3eae5);display:flex;align-items:center;justify-content:center;color:#93a79d;font-size:22px;overflow:hidden}
+#deckOv .dk-ev .ph{aspect-ratio:3/4;border-radius:10px;background:linear-gradient(135deg,#cfd8d3,#e3eae5);display:flex;align-items:center;justify-content:center;color:#93a79d;font-size:22px;overflow:hidden}
 #deckOv .dk-ev .ph img{width:100%;height:100%;object-fit:cover}
 #deckOv .dk-ev .tag{display:inline-block;align-self:flex-start;margin:8px 0 5px;font-size:11px;font-weight:700;padding:3px 9px;border-radius:6px;color:#fff}
 #deckOv .dk-ev .tag.nc{background:#C0392B}
@@ -2424,7 +2424,7 @@ function setCompany(k,v){ state.company[k]=v; save(); renderTopIndex(); }
    NAV
    ============================================================ */
 /* Versão do app — ATUALIZE aqui a cada publicação (deve casar com o número do service worker em sw.js). */
-const APP_VERSION = 'TESTE · apresentação';
+const APP_VERSION = 'TESTE · v10 · evidências';
 const NAV=[
   ['empresa','Empresa','M3 21h18 M5 21V7l7-4 7 4v14 M9 9h.01 M15 9h.01 M9 13h.01 M15 13h.01 M9 17h.01 M15 17h.01'],
   ['auditoria','Auditoria','M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11'],
@@ -2625,6 +2625,7 @@ function renderBAEditor(){
       '<div class="ba-ed-h"><label class="ba-ed-inc"><input type="checkbox" '+(e.include?'checked':'')+' onchange="baSet('+n+',\'include\',this.checked)"> Incluir</label>'+
         '<span class="ba-ed-tag '+(isNC?'nc':'pc')+'">'+(isNC?'Não conforme':'Parcial')+'</span><span class="ba-ed-n">Item '+n+'</span></div>'+
       '<label class="ba-ed-f">Tema<input value="'+escA(e.tema)+'" oninput="baSet('+n+',\'tema\',this.value)"></label>'+
+      '<label class="ba-ed-f">Legenda da evidência <small style="opacity:.7">(frase curta no slide de fotos)</small><input value="'+escA(e.evCap||'')+'" placeholder="Ex.: Escada sem guarda-corpo de proteção" oninput="baSet('+n+',\'evCap\',this.value)"></label>'+
       '<label class="ba-ed-f">NRs / Base legal<input value="'+escA(e.nrs)+'" oninput="baSet('+n+',\'nrs\',this.value)"></label>'+
       '<div class="ba-ed-imgs"><div class="ba-ed-ph"><span>Antes (auditoria)</span><div class="ba-ed-thumb">'+antes+'</div></div>'+
         '<div class="ba-ed-ph"><span>Depois</span><div class="ba-ed-thumb">'+dep+'</div><div class="ba-ed-upl"><label class="ba-ed-btn">'+(e.depoisId?'Trocar':'Enviar depois')+'<input type="file" accept="image/*" style="display:none" onchange="baUpload('+n+',this)"></label>'+(e.depoisId?'<button class="ba-ed-btn ghost" onclick="baRemoveDepois('+n+')">Remover</button>':'')+'</div></div></div>'+
@@ -2734,8 +2735,8 @@ function renderDeckHTML(){
       var ph=(attach[it.n]||[]).filter(function(a){return (a.type||'').indexOf('image')===0 && thumbURL[a.id];})[0];
       var img=ph? '<img src="'+thumbURL[ph.id]+'" alt="">' : '📷';
       var isNC=answers[it.n]==='NC';
-      var cap=(obs[it.n]||'').trim()||_dkShort(it);
-      return '<div class="box"><div class="ph">'+img+'</div><span class="tag '+(isNC?'nc':'pc')+'">'+(isNC?'Não conforme':'Parcial')+'</span><div class="cap">'+_dkEsc(cap).slice(0,90)+'</div></div>';
+      var cap=(ba[it.n]&&ba[it.n].evCap)||_dkShort(it);
+      return '<div class="box"><div class="ph">'+img+'</div><span class="tag '+(isNC?'nc':'pc')+'">'+(isNC?'Não conforme':'Parcial')+'</span><div class="cap">'+_dkEsc(cap)+'</div></div>';
     }).join('');
     S.push('<section class="dk-s dk-light2"><div class="dk-in">'+
       '<p class="dk-eyebrow">Evidências de campo</p><h2 class="dk-head">O que a equipe encontrou na operação</h2>'+
@@ -2866,7 +2867,18 @@ async function gerarPptx(btn){
     // PONTO CRÍTICO
     if(worst&&worstNCn>0){ sl=P.addSlide(); sl.background={color:brand}; eyebrow(sl,'Ponto crítico',true); sl.addText(worstNCn+' de '+worstTot,{x:ML,y:1.35,w:CW,h:1.4,fontFace:FH,bold:true,fontSize:64,color:'FB7C62'}); sl.addText('itens de '+worst.name.toLowerCase()+' estão não conformes — o maior risco de acidente grave',{x:ML,y:2.85,w:CW,h:1.1,fontFace:FH,bold:true,fontSize:21,color:'FFFFFF',valign:'top'}); worstNC.slice(0,6).forEach(function(it,ix){ var cx=ML+(ix%2)*(CW/2), cy=4.3+Math.floor(ix/2)*0.62; sl.addShape(RECT,{x:cx,y:cy+0.06,w:0.06,h:0.42,fill:{color:'FB7C62'}}); sl.addText(_rawShort(it),{x:cx+0.18,y:cy,w:CW/2-0.4,h:0.54,fontFace:FB,fontSize:13,color:'EAF6EF',valign:'middle'}); }); }
     // EVIDÊNCIAS
-    if(ev.length){ sl=P.addSlide(); sl.background={color:sage2}; eyebrow(sl,'Evidências de campo'); head(sl,'O que a equipe encontrou na operação'); var ew=(CW-0.6)/3, eh=1.9; ev.forEach(function(it,ix){ var cx=ML+(ix%3)*(ew+0.3), cy=2.1+Math.floor(ix/3)*(eh+0.6); var d=evImgs[it.n]; if(d){ try{ sl.addImage({data:d,x:cx,y:cy,w:ew,h:eh,sizing:{type:'cover',w:ew,h:eh}}); }catch(e){ sl.addShape(ROUND,{x:cx,y:cy,w:ew,h:eh,fill:{color:'CFD8D3'},rectRadius:0.06}); } } else sl.addShape(ROUND,{x:cx,y:cy,w:ew,h:eh,fill:{color:'CFD8D3'},rectRadius:0.06}); var isNC=answers[it.n]==='NC'; sl.addText(isNC?'Não conforme':'Parcial',{x:cx,y:cy+eh+0.04,w:1.7,h:0.26,fontFace:FB,bold:true,fontSize:9,color:'FFFFFF',fill:{color:isNC?'C0392B':'C77700'},align:'center',valign:'middle'}); sl.addText(((obs[it.n]||'').trim()||_rawShort(it)).slice(0,90),{x:cx,y:cy+eh+0.33,w:ew,h:0.42,fontFace:FB,fontSize:9.5,color:ink,valign:'top'}); }); }
+    if(ev.length){ sl=P.addSlide(); sl.background={color:sage2}; eyebrow(sl,'Evidências de campo'); head(sl,'O que a equipe encontrou na operação');
+      var nE=ev.length, egap=0.22, ew=(CW-(nE-1)*egap)/nE, ph=2.55, ey=2.15;
+      ev.forEach(function(it,ix){ var cx=ML+ix*(ew+egap); var d=evImgs[it.n];
+        if(d){ try{ sl.addImage({data:d,x:cx,y:ey,w:ew,h:ph,sizing:{type:'cover',w:ew,h:ph}}); }catch(e){ sl.addShape(ROUND,{x:cx,y:ey,w:ew,h:ph,fill:{color:'CFD8D3'},rectRadius:0.05}); } }
+        else sl.addShape(ROUND,{x:cx,y:ey,w:ew,h:ph,fill:{color:'CFD8D3'},rectRadius:0.05});
+        var isNC=answers[it.n]==='NC';
+        sl.addText(isNC?'Não conforme':'Parcial',{x:cx,y:ey+ph+0.07,w:1.45,h:0.26,fontFace:FB,bold:true,fontSize:8.5,color:'FFFFFF',fill:{color:isNC?'C0392B':'C77700'},align:'center',valign:'middle'});
+        var cap=(ba[it.n]&&ba[it.n].evCap)||_rawShort(it);
+        sl.addText(cap,{x:cx,y:ey+ph+0.42,w:ew,h:1.0,fontFace:FB,fontSize:9.5,color:ink,valign:'top',lineSpacingMultiple:0.98});
+      });
+      sl.addText('Todas as constatações têm registro fotográfico e base normativa no relatório completo.',{x:ML,y:ey+ph+1.5,w:CW,h:0.4,fontFace:FB,italic:true,fontSize:11,color:sub});
+    }
     // ANTES / DEPOIS
     baList.forEach(function(it){ var e=ba[it.n]; var n=it.n; sl=P.addSlide(); sl.background={color:'FFFFFF'};
       sl.addShape(RECT,{x:0,y:0,w:SW,h:1.25,fill:{color:'163A5C'}});
